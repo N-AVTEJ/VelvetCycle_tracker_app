@@ -248,7 +248,13 @@ object Translations {
             "voice_perm_denied_title" to "Microphone permission required",
             "voice_perm_denied_body" to "Please enable microphone access in your phone Settings to use voice logging.",
             "voice_perm_open_settings" to "Open Settings",
-            "voice_error_generic" to "Could not recognize speech. Please try again."
+            "voice_error_generic" to "Could not recognize speech. Please try again.",
+            "streak_badge_label" to "🌸 %d day streak",
+            "streak_milestone_3" to "Nice! 3 days logged in a row 🌸",
+            "streak_milestone_7" to "A full week of logging! Your insights are getting sharper 💕",
+            "streak_milestone_14" to "2 weeks strong! You're building a great health habit 🌿",
+            "streak_milestone_30" to "A full month! You really know your body now ✨",
+            "settings_about_streak" to "Current streak: %d days, Longest streak: %d days"
         ),
         "हिंदी" to mapOf(
             "app_name" to "वेलवेट साइकिल",
@@ -491,7 +497,13 @@ object Translations {
             "voice_perm_denied_title" to "माइक्रोफ़ोन अनुमति आवश्यक है",
             "voice_perm_denied_body" to "वॉइस लॉगिंग उपयोग करने के लिए कृपया फ़ोन की सेटिंग्स में माइक्रोफ़ोन एक्सेस चालू करें।",
             "voice_perm_open_settings" to "सेटिंग्स खोलें",
-            "voice_error_generic" to "आवाज़ स्पष्ट नहीं सुनाई दी। कृपया पुनः प्रयास करें।"
+            "voice_error_generic" to "आवाज़ स्पष्ट नहीं सुनाई दी। कृपया पुनः प्रयास करें।",
+            "streak_badge_label" to "🌸 %d दिन की स्ट्रीक",
+            "streak_milestone_3" to "बढ़िया! लगातार 3 दिन लॉग किए 🌸",
+            "streak_milestone_7" to "पूरा एक हफ्ता! आपकी जानकारी और सटीक हो रही है 💕",
+            "streak_milestone_14" to "2 हफ्ते पूरे! आप एक शानदार स्वास्थ्य आदत बना रही हैं 🌿",
+            "streak_milestone_30" to "पूरा एक महीना! अब आप अपने शरीर को अच्छे से समझती हैं ✨",
+            "settings_about_streak" to "वर्तमान स्ट्रीक: %d दिन, सबसे लंबी स्ट्रीक: %d दिन"
         ),
         "తెలుగు" to mapOf(
             "app_name" to "వెల్వెట్ సైకిల్",
@@ -734,7 +746,13 @@ object Translations {
             "voice_perm_denied_title" to "మైక్రోఫోన్ అనుమతి అవసరం",
             "voice_perm_denied_body" to "వాయిస్ లాగింగ్ ఉపయోగించడానికి దయచేసి ఫోన్ సెట్టింగ్స్‌లో మైక్రోఫోన్ అనుమతిని ఆన్ చేయండి.",
             "voice_perm_open_settings" to "సెట్టింగ్స్ తెరవండి",
-            "voice_error_generic" to "మాట స్పష్టంగా వినిపించలేదు. దయచేసి మళ్లీ ప్రయత్నించండి."
+            "voice_error_generic" to "మాట స్పష్టంగా వినిపించలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.",
+            "streak_badge_label" to "🌸 %d రోజుల స్ట్రీక్",
+            "streak_milestone_3" to "బాగుంది! వరుసగా 3 రోజులు లాగ్ చేశారు 🌸",
+            "streak_milestone_7" to "పూర్తి వారం! మీ అంతర్దృష్తులు మరింత మెరుగవుతున్నాయి 💕",
+            "streak_milestone_14" to "2 వారాలు పూర్తి! మీరు మంచి ఆరోగ్య అలవాటును నిర్మిస్తున్నారు 🌿",
+            "streak_milestone_30" to "పూర్తి నెల! ఇప్పుడు మీరు మీ శరీరాన్ని బాగా అర్థం చేసుకున్నారు ✨",
+            "settings_about_streak" to "ప్రస్తుత స్ట్రీక్: %d రోజులు, అత్యధిక స్ట్రీక్: %d రోజులు"
         )
     )
 

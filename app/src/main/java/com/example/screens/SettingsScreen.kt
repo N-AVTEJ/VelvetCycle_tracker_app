@@ -80,6 +80,8 @@ fun SettingsScreen(
     var selectedLanguage by remember { mutableStateOf(storageHelper.appLanguage) }
     var isDarkModeTheme by remember { mutableStateOf(storageHelper.isDarkMode) }
     var showShareButton by remember { mutableStateOf(storageHelper.showShareButtonOnHome) }
+    var currentStreak by remember { mutableIntStateOf(storageHelper.getStreak()) }
+    var longestStreak by remember { mutableIntStateOf(storageHelper.getLongestStreak()) }
 
     // Backup & Restore Simulation States
     var showBackupDialog by remember { mutableStateOf(false) }
@@ -90,6 +92,8 @@ fun SettingsScreen(
     var hasNotificationPermission by remember { mutableStateOf(false) }
     
     LaunchedEffect(Unit) {
+        currentStreak = storageHelper.getStreak()
+        longestStreak = storageHelper.getLongestStreak()
         hasNotificationPermission = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             ContextCompat.checkSelfPermission(
                 context,
@@ -1099,6 +1103,17 @@ fun SettingsScreen(
                         fontSize = 11.sp,
                         color = colors.textSecondary,
                         textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    HorizontalDivider(color = colors.border, thickness = 0.5.dp)
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = Translations.t("settings_about_streak", lang, currentStreak, longestStreak),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.pinkAccent,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.testTag("settings_about_streak_text")
                     )
                 }
             }

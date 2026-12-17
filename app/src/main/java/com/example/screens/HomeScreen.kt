@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -50,6 +51,8 @@ import com.example.utils.ComfortModeHelper
 import com.example.utils.CycleEngine
 import com.example.utils.ShareMessages
 import com.example.utils.StorageHelper
+import com.example.utils.StreakHelper
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -116,6 +119,30 @@ fun HomeScreen(
     }
     LaunchedEffect(isComfortEligible, today) {
         isComfortModeOn = storageHelper.getComfortModeActive(isComfortEligible, today)
+    }
+
+    // Phase 25: Logging streak & gentle milestone banner (purely local, non-blocking, auto-dismisses after 4s)
+    var currentStreak by remember(today) { mutableStateOf(storageHelper.getStreak(today)) }
+    var activeMilestone by remember { mutableStateOf<Int?>(null) }
+
+    LaunchedEffect(Unit, today) {
+        val freshStreak = storageHelper.getStreak(today)
+        currentStreak = freshStreak
+        val nextMilestone = StreakHelper.findNextUnshownMilestone(
+            streak = freshStreak,
+            shownMilestones = storageHelper.getShownMilestones()
+        )
+        if (nextMilestone != null) {
+            storageHelper.markMilestoneShown(nextMilestone)
+            activeMilestone = nextMilestone
+        }
+    }
+
+    LaunchedEffect(activeMilestone) {
+        if (activeMilestone != null) {
+            delay(4000L)
+            activeMilestone = null
+        }
     }
 
     // Fertile Window Calculations
@@ -240,6 +267,81 @@ fun HomeScreen(
                     fontSize = if (isComfortModeOn) 16.sp else 14.sp,
                     color = colors.textSecondary
                 )
+            }
+        }
+
+        // Phase 25: Gentle dismissible milestone celebration banner (auto-dismisses after 4s)
+        AnimatedVisibility(
+            visible = !isComfortModeOn && activeMilestone != null,
+            enter = expandVertically(),
+            exit = shrinkVertically()
+        ) {
+            val milestoneKey = activeMilestone?.let { StreakHelper.milestoneTranslationKey(it) }
+            if (milestoneKey != null) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("streak_milestone_banner"),
+                    colors = CardDefaults.cardColors(containerColor = colors.pinkAccent.copy(alpha = 0.12f)),
+                    shape = RoundedCornerShape(16.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, colors.pinkAccent.copy(alpha = 0.4f))
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, top = 10.dp, bottom = 10.dp, end = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = Translations.t(milestoneKey, lang),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.textPrimary,
+                            lineHeight = 20.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(
+                            onClick = { activeMilestone = null },
+                            modifier = Modifier.testTag("streak_milestone_dismiss_btn")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = Translations.t("share_cancel_btn", lang),
+                                tint = colors.textSecondary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Phase 25: Streak Badge Card (shown only when streak >= 1 and Comfort Mode is off)
+        if (!isComfortModeOn && currentStreak >= 1) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("streak_badge_card"),
+                colors = CardDefaults.cardColors(containerColor = colors.cardBackground),
+                shape = RoundedCornerShape(16.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, colors.pinkAccent.copy(alpha = 0.25f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = Translations.t("streak_badge_label", lang, currentStreak),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.pinkAccent
+                    )
+                }
             }
         }
 

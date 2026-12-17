@@ -234,6 +234,67 @@ class StorageHelper(private val context: Context) {
         get() = regularPrefs.getBoolean("mic_permission_asked", false)
         set(value) { regularPrefs.edit().putBoolean("mic_permission_asked", value).commit() }
 
+    // --- NON-SENSITIVE LOGGING STREAK & MILESTONES (AsyncStorage equivalent, never in medical exports) ---
+
+    fun updateStreak(today: LocalDate = LocalDate.now()): Int {
+        val lastLogDate = regularPrefs.getString(StreakHelper.KEY_LAST_LOG_DATE, null)
+        val current = regularPrefs.getInt(StreakHelper.KEY_LOG_STREAK, 0)
+        val longest = regularPrefs.getInt(StreakHelper.KEY_LONGEST_STREAK, 0)
+
+        val result = StreakHelper.computeUpdatedStreak(
+            lastLogDateStr = lastLogDate,
+            currentStreak = current,
+            longestStreak = longest,
+            today = today
+        )
+
+        regularPrefs.edit()
+            .putInt(StreakHelper.KEY_LOG_STREAK, result.currentStreak)
+            .putInt(StreakHelper.KEY_LONGEST_STREAK, result.longestStreak)
+            .putString(StreakHelper.KEY_LAST_LOG_DATE, result.updatedLastLogDate)
+            .commit()
+
+        return result.currentStreak
+    }
+
+    fun getStreak(today: LocalDate = LocalDate.now()): Int {
+        val lastLogDate = regularPrefs.getString(StreakHelper.KEY_LAST_LOG_DATE, null)
+        val stored = regularPrefs.getInt(StreakHelper.KEY_LOG_STREAK, 0)
+        val active = StreakHelper.resolveActiveStreak(lastLogDate, stored, today)
+        if (active == 0 && stored != 0) {
+            // Silent reset without guilt messaging
+            regularPrefs.edit().putInt(StreakHelper.KEY_LOG_STREAK, 0).commit()
+        }
+        return active
+    }
+
+    fun getLongestStreak(): Int {
+        return regularPrefs.getInt(StreakHelper.KEY_LONGEST_STREAK, 0)
+    }
+
+    fun getShownMilestones(): Set<Int> {
+        val raw = regularPrefs.getString(StreakHelper.KEY_SHOWN_MILESTONES, null) ?: return emptySet()
+        return try {
+            val arr = org.json.JSONArray(raw)
+            val set = mutableSetOf<Int>()
+            for (i in 0 until arr.length()) {
+                set.add(arr.getInt(i))
+            }
+            set
+        } catch (_: Exception) {
+            emptySet()
+        }
+    }
+
+    fun markMilestoneShown(milestone: Int) {
+        val updated = getShownMilestones().toMutableSet()
+        if (updated.add(milestone)) {
+            val arr = org.json.JSONArray()
+            updated.sorted().forEach { arr.put(it) }
+            regularPrefs.edit().putString(StreakHelper.KEY_SHOWN_MILESTONES, arr.toString()).commit()
+        }
+    }
+
     // --- NON-SENSITIVE NOTIFICATION SETTINGS ---
 
     var periodReminderEnabled: Boolean
@@ -339,6 +400,9 @@ class StorageHelper(private val context: Context) {
         jsonObject.put("notes", logData.notes)
 
         saveSecure("log_$dateStr", jsonObject.toString())
+        if (dateStr == LocalDate.now().toString()) {
+            updateStreak()
+        }
     }
 
     /**
