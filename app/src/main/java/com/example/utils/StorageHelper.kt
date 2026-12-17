@@ -230,6 +230,10 @@ class StorageHelper(private val context: Context) {
         regularPrefs.edit().putString(ComfortModeHelper.PREF_KEY_COMFORT_MODE_ACTIVE, encoded).commit()
     }
 
+    var micPermissionAsked: Boolean
+        get() = regularPrefs.getBoolean("mic_permission_asked", false)
+        set(value) { regularPrefs.edit().putBoolean("mic_permission_asked", value).commit() }
+
     // --- NON-SENSITIVE NOTIFICATION SETTINGS ---
 
     var periodReminderEnabled: Boolean

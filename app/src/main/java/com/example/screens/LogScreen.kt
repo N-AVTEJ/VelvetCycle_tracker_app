@@ -1,33 +1,63 @@
 package com.example.screens
 
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Bundle
+import android.provider.Settings
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import com.example.LocalAppLanguage
 import com.example.constants.Translations
 import com.example.ui.theme.LocalVelvetColors
 import com.example.utils.LogData
 import com.example.utils.StorageHelper
+import com.example.utils.VoiceParser
+import kotlinx.coroutines.delay
 import java.time.LocalDate
+import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -53,6 +83,188 @@ fun LogScreen(storageHelper: StorageHelper) {
     val lastPeriodStart = storageHelper.lastPeriodStart
     val cycleLength = storageHelper.cycleLength
     val isDayBefore = com.example.utils.CycleEngine.isDayBeforePeriod(lastPeriodStart, cycleLength)
+
+    // Phase 24: Voice-to-Log transient in-memory state (never persisted to disk)
+    val isSpeechAvailable = remember(context) { SpeechRecognizer.isRecognitionAvailable(context) }
+    var isListening by remember { mutableStateOf(false) }
+    var lastSpeechActivityMs by remember { mutableLongStateOf(0L) }
+    var heardTranscript by remember { mutableStateOf<String?>(null) }
+    var detectedSummary by remember { mutableStateOf<String?>(null) }
+    var voiceErrorMessage by remember { mutableStateOf<String?>(null) }
+    var showMicRationaleDialog by remember { mutableStateOf(false) }
+    var showMicSettingsDialog by remember { mutableStateOf(false) }
+    var hasShownSettingsRedirectThisSession by remember { mutableStateOf(false) }
+
+    val speechRecognizer = remember(context, isSpeechAvailable) {
+        if (isSpeechAvailable) SpeechRecognizer.createSpeechRecognizer(context) else null
+    }
+
+    val startVoiceListening: () -> Unit = {
+        if (speechRecognizer != null) {
+            voiceErrorMessage = null
+            heardTranscript = null
+            detectedSummary = null
+            lastSpeechActivityMs = System.currentTimeMillis()
+            val localeTag = when (lang) {
+                "हिंदी" -> "hi-IN"
+                "తెలుగు" -> "te-IN"
+                else -> Locale.getDefault().toLanguageTag()
+            }
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, localeTag)
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 5000L)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 5000L)
+            }
+            speechRecognizer.setRecognitionListener(object : RecognitionListener {
+                override fun onReadyForSpeech(params: Bundle?) {
+                    isListening = true
+                    lastSpeechActivityMs = System.currentTimeMillis()
+                }
+
+                override fun onBeginningOfSpeech() {
+                    lastSpeechActivityMs = System.currentTimeMillis()
+                }
+
+                override fun onRmsChanged(rmsdB: Float) {
+                    if (rmsdB > 2.5f) {
+                        lastSpeechActivityMs = System.currentTimeMillis()
+                    }
+                }
+
+                override fun onBufferReceived(buffer: ByteArray?) {}
+
+                override fun onEndOfSpeech() {
+                    isListening = false
+                }
+
+                override fun onError(error: Int) {
+                    isListening = false
+                    if (error != SpeechRecognizer.ERROR_CLIENT) {
+                        voiceErrorMessage = Translations.t("voice_error_generic", lang)
+                    }
+                }
+
+                override fun onResults(results: Bundle?) {
+                    isListening = false
+                    val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    val transcript = matches?.firstOrNull()?.trim().orEmpty()
+                    if (transcript.isNotEmpty()) {
+                        // Keep transcript strictly in memory for review — never auto-saved or written to storage
+                        heardTranscript = transcript
+                        val parsed = VoiceParser.parseVoiceToLog(transcript)
+                        if (parsed.symptoms.isNotEmpty()) {
+                            selectedSymptoms = selectedSymptoms + parsed.symptoms
+                        }
+                        parsed.mood?.let { selectedMood = it }
+                        parsed.flow?.let { selectedFlow = it }
+                        detectedSummary = if (parsed.hasMatches) {
+                            VoiceParser.formatDetectedSummary(parsed, lang)
+                        } else {
+                            ""
+                        }
+                    } else {
+                        voiceErrorMessage = Translations.t("voice_error_generic", lang)
+                    }
+                }
+
+                override fun onPartialResults(partialResults: Bundle?) {
+                    val partial = partialResults
+                        ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                        ?.firstOrNull()
+                        ?.trim()
+                    if (!partial.isNullOrEmpty()) {
+                        lastSpeechActivityMs = System.currentTimeMillis()
+                    }
+                }
+
+                override fun onEvent(eventType: Int, params: Bundle?) {}
+            })
+            try {
+                isListening = true
+                speechRecognizer.startListening(intent)
+            } catch (_: Exception) {
+                isListening = false
+                voiceErrorMessage = Translations.t("voice_error_generic", lang)
+            }
+        }
+    }
+
+    val stopVoiceListening: () -> Unit = {
+        try {
+            speechRecognizer?.stopListening()
+        } catch (_: Exception) {
+        }
+        isListening = false
+    }
+
+    // 5-second silence auto-stop watchdog
+    LaunchedEffect(isListening) {
+        if (isListening) {
+            while (isListening) {
+                delay(500L)
+                if (System.currentTimeMillis() - lastSpeechActivityMs >= 5000L) {
+                    stopVoiceListening()
+                    break
+                }
+            }
+        }
+    }
+
+    DisposableEffect(speechRecognizer) {
+        onDispose {
+            try {
+                speechRecognizer?.destroy()
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    val micPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        storageHelper.micPermissionAsked = true
+        if (granted) {
+            startVoiceListening()
+        } else if (!hasShownSettingsRedirectThisSession) {
+            hasShownSettingsRedirectThisSession = true
+            showMicSettingsDialog = true
+        }
+    }
+
+    val handleMicTap: () -> Unit = {
+        if (isListening) {
+            stopVoiceListening()
+        } else if (isSpeechAvailable) {
+            val hasMicPermission = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.RECORD_AUDIO
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (hasMicPermission) {
+                startVoiceListening()
+            } else {
+                val activity = context as? Activity
+                val isPermanentlyDenied = storageHelper.micPermissionAsked &&
+                    activity != null &&
+                    !ActivityCompat.shouldShowRequestPermissionRationale(
+                        activity,
+                        Manifest.permission.RECORD_AUDIO
+                    )
+
+                if (isPermanentlyDenied) {
+                    if (!hasShownSettingsRedirectThisSession) {
+                        hasShownSettingsRedirectThisSession = true
+                        showMicSettingsDialog = true
+                    }
+                } else {
+                    // Always explain in-context before triggering OS permission dialog
+                    showMicRationaleDialog = true
+                }
+            }
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -82,22 +294,268 @@ fun LogScreen(storageHelper: StorageHelper) {
             }
         }
 
-        // Header
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+        // Header + Voice-to-Log Microphone Button
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = Translations.t("log_today", lang),
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary
+                )
+                Text(
+                    text = formattedDate,
+                    fontSize = 14.sp,
+                    color = colors.pinkAccent,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+
+            val micDesc = if (isListening) {
+                Translations.t("voice_log_stop_desc", lang)
+            } else {
+                Translations.t("voice_log_mic_desc", lang)
+            }
+
+            Surface(
+                shape = CircleShape,
+                color = when {
+                    !isSpeechAvailable -> colors.border.copy(alpha = 0.4f)
+                    isListening -> colors.pinkAccent
+                    else -> colors.pinkAccent.copy(alpha = 0.12f)
+                },
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = if (isSpeechAvailable) colors.pinkAccent.copy(alpha = 0.45f) else colors.border
+                ),
+                modifier = Modifier.testTag("voice_log_mic_container")
+            ) {
+                IconButton(
+                    onClick = handleMicTap,
+                    enabled = isSpeechAvailable,
+                    modifier = Modifier
+                        .semantics { contentDescription = micDesc }
+                        .testTag("voice_log_mic_button")
+                ) {
+                    Icon(
+                        imageVector = if (isListening) Icons.Default.Stop else Icons.Default.Mic,
+                        contentDescription = micDesc,
+                        tint = when {
+                            !isSpeechAvailable -> colors.textSecondary
+                            isListening -> Color.White
+                            else -> colors.pinkAccent
+                        }
+                    )
+                }
+            }
+        }
+
+        // Unavailable speech service tooltip
+        if (!isSpeechAvailable) {
             Text(
-                text = Translations.t("log_today", lang),
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = colors.textPrimary
+                text = Translations.t("voice_unavailable_tooltip", lang),
+                fontSize = 12.sp,
+                color = colors.textSecondary,
+                modifier = Modifier.testTag("voice_unavailable_tooltip")
             )
-            Text(
-                text = formattedDate,
-                fontSize = 14.sp,
-                color = colors.pinkAccent,
-                fontWeight = FontWeight.SemiBold
+        }
+
+        // Animated Listening Banner
+        AnimatedVisibility(visible = isListening) {
+            val infiniteTransition = rememberInfiniteTransition(label = "voice_pulse")
+            val pulseScale by infiniteTransition.animateFloat(
+                initialValue = 1f,
+                targetValue = 1.35f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 700),
+                    repeatMode = RepeatMode.Reverse
+                ),
+                label = "pulse_scale"
             )
+            val pulseAlpha by infiniteTransition.animateFloat(
+                initialValue = 0.45f,
+                targetValue = 0.12f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 700),
+                    repeatMode = RepeatMode.Reverse
+                ),
+                label = "pulse_alpha"
+            )
+
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("voice_listening_banner"),
+                colors = CardDefaults.cardColors(containerColor = colors.cardBackground),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.5.dp, colors.pinkAccent)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .scale(pulseScale)
+                                .clip(CircleShape)
+                                .background(colors.pinkAccent.copy(alpha = pulseAlpha))
+                        )
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .background(colors.pinkAccent)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Mic,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = Translations.t("voice_listening", lang),
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.pinkAccent
+                        )
+                        Text(
+                            text = Translations.t("voice_listening_hint", lang),
+                            fontSize = 12.sp,
+                            color = colors.textSecondary,
+                            lineHeight = 16.sp
+                        )
+                    }
+
+                    IconButton(
+                        onClick = stopVoiceListening,
+                        modifier = Modifier.testTag("voice_stop_listening_btn")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Stop,
+                            contentDescription = Translations.t("voice_log_stop_desc", lang),
+                            tint = colors.pinkAccent
+                        )
+                    }
+                }
+            }
+        }
+
+        // Transient in-memory Heard & Detected review banner (never auto-saves or persists transcript)
+        if (heardTranscript != null) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("voice_heard_banner"),
+                colors = CardDefaults.cardColors(containerColor = colors.pinkAccent.copy(alpha = 0.08f)),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, colors.pinkAccent.copy(alpha = 0.35f))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 14.dp, top = 12.dp, bottom = 12.dp, end = 6.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = Translations.t("voice_heard_prefix", lang, heardTranscript ?: ""),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = colors.textPrimary,
+                            lineHeight = 18.sp
+                        )
+                        val detectedText = detectedSummary
+                        if (!detectedText.isNullOrEmpty()) {
+                            Text(
+                                text = Translations.t("voice_detected_prefix", lang, detectedText),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.pinkAccent,
+                                lineHeight = 18.sp,
+                                modifier = Modifier.testTag("voice_detected_banner")
+                            )
+                        } else if (detectedText != null) {
+                            Text(
+                                text = Translations.t("voice_nothing_detected", lang),
+                                fontSize = 12.sp,
+                                color = colors.textSecondary,
+                                lineHeight = 17.sp,
+                                modifier = Modifier.testTag("voice_nothing_detected_banner")
+                            )
+                        }
+                    }
+                    IconButton(
+                        onClick = {
+                            heardTranscript = null
+                            detectedSummary = null
+                        },
+                        modifier = Modifier.testTag("voice_dismiss_banner_btn")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = Translations.t("share_cancel_btn", lang),
+                            tint = colors.textSecondary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        if (voiceErrorMessage != null) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("voice_error_banner"),
+                colors = CardDefaults.cardColors(containerColor = colors.cardBackground),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, colors.border)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = voiceErrorMessage ?: "",
+                        fontSize = 13.sp,
+                        color = colors.textSecondary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = { voiceErrorMessage = null }) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = Translations.t("share_cancel_btn", lang),
+                            tint = colors.textSecondary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+            }
         }
 
         // Section 1: How are you feeling?
@@ -374,6 +832,10 @@ fun LogScreen(storageHelper: StorageHelper) {
                     notes = notesText
                 )
                 storageHelper.saveLog(todayStr, logData)
+                // Security: discard transient transcript from memory once structured log is saved
+                heardTranscript = null
+                detectedSummary = null
+                voiceErrorMessage = null
                 Toast.makeText(context, if (lang == "हिंदी") "रिकॉर्ड सहेजा गया!" else if (lang == "తెలుగు") "లాగ్ సేవ్ చేయబడింది!" else "Log saved!", Toast.LENGTH_SHORT).show()
             },
             colors = ButtonDefaults.buttonColors(containerColor = colors.pinkAccent),
@@ -392,5 +854,120 @@ fun LogScreen(storageHelper: StorageHelper) {
         }
         
         Spacer(modifier = Modifier.height(24.dp))
+    }
+
+    // In-context microphone explanation dialog before OS prompt
+    if (showMicRationaleDialog) {
+        AlertDialog(
+            onDismissRequest = { showMicRationaleDialog = false },
+            containerColor = colors.cardBackground,
+            titleContentColor = colors.textPrimary,
+            textContentColor = colors.textSecondary,
+            modifier = Modifier.testTag("voice_mic_rationale_dialog"),
+            title = {
+                Text(
+                    text = Translations.t("voice_perm_rationale_title", lang),
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary
+                )
+            },
+            text = {
+                Text(
+                    text = Translations.t("voice_perm_rationale_body", lang),
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                    color = colors.textSecondary
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showMicRationaleDialog = false
+                        micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.pinkAccent),
+                    modifier = Modifier.testTag("voice_mic_rationale_continue_btn")
+                ) {
+                    Text(
+                        text = Translations.t("voice_perm_continue", lang),
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showMicRationaleDialog = false },
+                    modifier = Modifier.testTag("voice_mic_rationale_cancel_btn")
+                ) {
+                    Text(
+                        text = Translations.t("voice_perm_not_now", lang),
+                        color = colors.textSecondary
+                    )
+                }
+            }
+        )
+    }
+
+    // Settings-redirect AlertDialog (shown at most once per session when mic permission is denied)
+    if (showMicSettingsDialog) {
+        AlertDialog(
+            onDismissRequest = { showMicSettingsDialog = false },
+            containerColor = colors.cardBackground,
+            titleContentColor = colors.textPrimary,
+            textContentColor = colors.textSecondary,
+            modifier = Modifier.testTag("voice_mic_settings_dialog"),
+            title = {
+                Text(
+                    text = Translations.t("voice_perm_denied_title", lang),
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary
+                )
+            },
+            text = {
+                Text(
+                    text = Translations.t("voice_perm_denied_body", lang),
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                    color = colors.textSecondary
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showMicSettingsDialog = false
+                        val settingsIntent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.fromParts("package", context.packageName, null)
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        try {
+                            context.startActivity(settingsIntent)
+                        } catch (_: Exception) {
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.pinkAccent),
+                    modifier = Modifier.testTag("voice_mic_open_settings_btn")
+                ) {
+                    Text(
+                        text = Translations.t("voice_perm_open_settings", lang),
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showMicSettingsDialog = false },
+                    modifier = Modifier.testTag("voice_mic_settings_dismiss_btn")
+                ) {
+                    Text(
+                        text = Translations.t("voice_perm_not_now", lang),
+                        color = colors.textSecondary
+                    )
+                }
+            }
+        )
     }
 }
