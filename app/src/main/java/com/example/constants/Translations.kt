@@ -254,7 +254,10 @@ object Translations {
             "streak_milestone_7" to "A full week of logging! Your insights are getting sharper 💕",
             "streak_milestone_14" to "2 weeks strong! You're building a great health habit 🌿",
             "streak_milestone_30" to "A full month! You really know your body now ✨",
-            "settings_about_streak" to "Current streak: %d days, Longest streak: %d days"
+            "settings_about_streak" to "Current streak: %d days, Longest streak: %d days",
+            "onboarding_welcome_title" to "Welcome to VelvetCycle 🌸",
+            "onboarding_welcome_subtitle" to "Your personal cycle companion",
+            "onboarding_get_started" to "Get started"
         ),
         "हिंदी" to mapOf(
             "app_name" to "वेलवेट साइकिल",
@@ -503,7 +506,10 @@ object Translations {
             "streak_milestone_7" to "पूरा एक हफ्ता! आपकी जानकारी और सटीक हो रही है 💕",
             "streak_milestone_14" to "2 हफ्ते पूरे! आप एक शानदार स्वास्थ्य आदत बना रही हैं 🌿",
             "streak_milestone_30" to "पूरा एक महीना! अब आप अपने शरीर को अच्छे से समझती हैं ✨",
-            "settings_about_streak" to "वर्तमान स्ट्रीक: %d दिन, सबसे लंबी स्ट्रीक: %d दिन"
+            "settings_about_streak" to "वर्तमान स्ट्रीक: %d दिन, सबसे लंबी स्ट्रीक: %d दिन",
+            "onboarding_welcome_title" to "वेलवेट साइकिल में आपका स्वागत है 🌸",
+            "onboarding_welcome_subtitle" to "आपकी व्यक्तिगत चक्र साथी",
+            "onboarding_get_started" to "शुरू करें"
         ),
         "తెలుగు" to mapOf(
             "app_name" to "వెల్వెట్ సైకిల్",
@@ -752,7 +758,10 @@ object Translations {
             "streak_milestone_7" to "పూర్తి వారం! మీ అంతర్దృష్తులు మరింత మెరుగవుతున్నాయి 💕",
             "streak_milestone_14" to "2 వారాలు పూర్తి! మీరు మంచి ఆరోగ్య అలవాటును నిర్మిస్తున్నారు 🌿",
             "streak_milestone_30" to "పూర్తి నెల! ఇప్పుడు మీరు మీ శరీరాన్ని బాగా అర్థం చేసుకున్నారు ✨",
-            "settings_about_streak" to "ప్రస్తుత స్ట్రీక్: %d రోజులు, అత్యధిక స్ట్రీక్: %d రోజులు"
+            "settings_about_streak" to "ప్రస్తుత స్ట్రీక్: %d రోజులు, అత్యధిక స్ట్రీక్: %d రోజులు",
+            "onboarding_welcome_title" to "వెల్వెట్ సైకిల్‌కు స్వాగతం 🌸",
+            "onboarding_welcome_subtitle" to "మీ వ్యక్తిగత సైకిల్ సహచరి",
+            "onboarding_get_started" to "ప్రారంభించు"
         )
     )
 
