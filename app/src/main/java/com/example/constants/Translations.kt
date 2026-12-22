@@ -275,7 +275,12 @@ object Translations {
             "trend_cycle_length_title" to "Your cycle length over 6 months",
             "trend_period_duration_title" to "Your period duration over 6 months",
             "trend_average_days" to "Average: %d days",
-            "trend_log_more_cycles" to "Log more cycles to see full trend"
+            "trend_log_more_cycles" to "Log more cycles to see full trend",
+            "mood_pattern_title" to "Your mood by cycle phase",
+            "mood_pattern_subtitle" to "Based on your logged data",
+            "mood_pattern_need_more_logs" to "Log daily for 2 weeks to unlock mood insights",
+            "mood_insight_ovulation_higher" to "You tend to feel significantly better around ovulation. Common pattern.",
+            "mood_insight_menstruation_dip" to "Your mood dips during period days. Rest and iron-rich food can help."
         ),
         "हिंदी" to mapOf(
             "app_name" to "वेलवेट साइकिल",
@@ -545,7 +550,12 @@ object Translations {
             "trend_cycle_length_title" to "पिछले 6 महीनों में आपके चक्र की अवधि",
             "trend_period_duration_title" to "पिछले 6 महीनों में आपके मासिक धर्म की अवधि",
             "trend_average_days" to "औसत: %d दिन",
-            "trend_log_more_cycles" to "पूरा ट्रेंड देखने के लिए और चक्र दर्ज करें"
+            "trend_log_more_cycles" to "पूरा ट्रेंड देखने के लिए और चक्र दर्ज करें",
+            "mood_pattern_title" to "चक्र के चरण के अनुसार आपका मूड",
+            "mood_pattern_subtitle" to "आपके दर्ज किए गए डेटा पर आधारित",
+            "mood_pattern_need_more_logs" to "मूड जानकारी देखने के लिए 2 सप्ताह तक रोज़ लॉग करें",
+            "mood_insight_ovulation_higher" to "डिंबोत्सर्जन के आसपास आप काफी बेहतर महसूस करती हैं। यह एक सामान्य पैटर्न है।",
+            "mood_insight_menstruation_dip" to "पीरियड के दिनों में आपका मूड कम रहता है। आराम और आयरन युक्त भोजन मदद कर सकता है।"
         ),
         "తెలుగు" to mapOf(
             "app_name" to "వెల్వెట్ సైకిల్",
@@ -815,7 +825,12 @@ object Translations {
             "trend_cycle_length_title" to "6 నెలల్లో మీ సైకిల్ వ్యవధి",
             "trend_period_duration_title" to "6 నెలల్లో మీ పీరియడ్ వ్యవధి",
             "trend_average_days" to "సగటు: %d రోజులు",
-            "trend_log_more_cycles" to "పూర్తి ట్రెండ్ చూడటానికి మరిన్ని చక్రాలు నమోదు చేయండి"
+            "trend_log_more_cycles" to "పూర్తి ట్రెండ్ చూడటానికి మరిన్ని చక్రాలు నమోదు చేయండి",
+            "mood_pattern_title" to "సైకిల్ దశ ప్రకారం మీ మూడ్",
+            "mood_pattern_subtitle" to "మీరు నమోదు చేసిన డేటా ఆధారంగా",
+            "mood_pattern_need_more_logs" to "మూడ్ అంతర్దృష్టులను చూడటానికి 2 వారాల పాటు ప్రతిరోజూ లాగ్ చేయండి",
+            "mood_insight_ovulation_higher" to "అండవిడుదల సమయంలో మీరు చాలా ఉత్సాహంగా ఉంటారు. ఇది సాధారణమైన ధోరణి.",
+            "mood_insight_menstruation_dip" to "పీరియడ్ రోజుల్లో మీ మూడ్ తగ్గుతుంది. విశ్రాంతి మరియు ఐరన్ ఉన్న ఆహారం సహాయపడతాయి."
         )
     )
 

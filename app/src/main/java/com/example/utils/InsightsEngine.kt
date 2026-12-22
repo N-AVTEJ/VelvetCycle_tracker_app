@@ -13,12 +13,35 @@ data class DoctorFlagResult(
     val message: String
 )
 
+data class MoodPhasePoint(
+    val phase: String,
+    val averageScore: Double?,
+    val sampleCount: Int,
+    val closestEmoji: String
+)
+
+data class MoodTrendResult(
+    val totalLogCount: Int,
+    val hasMinimumLogs: Boolean,
+    val phases: List<MoodPhasePoint>,
+    val insightKeys: List<String>
+)
+
 /**
  * Purely local, on-device insights and symptom pattern helper.
  * Performs no network requests, no analytics events, and no off-device health data logging.
  */
 object InsightsEngine {
     const val THIRTY_DAYS_MS: Long = 30L * 24L * 60L * 60L * 1000L
+    const val MIN_LOGS_FOR_MOOD_INSIGHTS = 10
+    const val MAX_MOOD_SCORE = 4.0
+
+    val PHASE_ORDER: List<String> = listOf(
+        "menstruation",
+        "follicular",
+        "ovulation",
+        "luteal"
+    )
 
     val SEVERE_SYMPTOMS: Set<String> = setOf(
         "Heavy bleeding",
@@ -143,5 +166,116 @@ object InsightsEngine {
             Toast.makeText(context, "Unable to export summary. Please try again.", Toast.LENGTH_SHORT).show()
             false
         }
+    }
+
+    fun moodScoreFor(mood: String): Double? {
+        return when (mood.trim()) {
+            "😔" -> 1.0
+            "😐" -> 2.0
+            "🙂" -> 3.0
+            "😄" -> 4.0
+            else -> {
+                val numeric = mood.trim().toDoubleOrNull()
+                if (numeric != null && numeric in 1.0..MAX_MOOD_SCORE) numeric else null
+            }
+        }
+    }
+
+    fun closestEmojiForScore(avgMood: Double): String {
+        return when {
+            avgMood < 1.5 -> "😔"
+            avgMood < 2.5 -> "😐"
+            avgMood < 3.5 -> "🙂"
+            else -> "😄"
+        }
+    }
+
+    fun phaseForLogDate(
+        logDate: LocalDate,
+        lastPeriodStart: LocalDate,
+        cycleLength: Int,
+        periodDuration: Int
+    ): String {
+        val safeCycleLength = cycleLength.coerceAtLeast(1)
+        val safePeriodDuration = periodDuration.coerceIn(1, safeCycleLength)
+        val daysSince = java.time.temporal.ChronoUnit.DAYS.between(lastPeriodStart, logDate)
+        val cycleDay = (((daysSince % safeCycleLength) + safeCycleLength) % safeCycleLength).toInt() + 1
+        val ovulationDayNum = (safeCycleLength - 14).coerceAtLeast(safePeriodDuration + 1)
+
+        return when {
+            cycleDay <= safePeriodDuration -> "menstruation"
+            cycleDay < ovulationDayNum -> "follicular"
+            cycleDay == ovulationDayNum -> "ovulation"
+            else -> "luteal"
+        }
+    }
+
+    /**
+     * Computes average mood score per cycle phase (1..4 scale) from locally stored daily logs.
+     * Returns static pattern-based insight keys (no external AI API, no gating).
+     */
+    fun getMoodTrend(
+        allLogsByDate: Map<String, LogData>,
+        lastPeriodStart: LocalDate,
+        cycleLength: Int,
+        periodDuration: Int
+    ): MoodTrendResult {
+        val totalLogs = allLogsByDate.size
+        val hasMinimumLogs = totalLogs >= MIN_LOGS_FOR_MOOD_INSIGHTS
+
+        val buckets = linkedMapOf<String, MutableList<Double>>(
+            "menstruation" to mutableListOf(),
+            "follicular" to mutableListOf(),
+            "ovulation" to mutableListOf(),
+            "luteal" to mutableListOf()
+        )
+
+        for ((dateStr, log) in allLogsByDate) {
+            val score = moodScoreFor(log.mood) ?: continue
+            val logDate = try { LocalDate.parse(dateStr) } catch (_: Exception) { null } ?: continue
+            val phase = phaseForLogDate(logDate, lastPeriodStart, cycleLength, periodDuration)
+            buckets[phase]?.add(score)
+        }
+
+        val points = PHASE_ORDER.map { phase ->
+            val scores = buckets[phase].orEmpty()
+            if (scores.isEmpty()) {
+                MoodPhasePoint(
+                    phase = phase,
+                    averageScore = null,
+                    sampleCount = 0,
+                    closestEmoji = ""
+                )
+            } else {
+                val avg = scores.average()
+                MoodPhasePoint(
+                    phase = phase,
+                    averageScore = avg,
+                    sampleCount = scores.size,
+                    closestEmoji = closestEmojiForScore(avg)
+                )
+            }
+        }
+
+        val insights = mutableListOf<String>()
+        if (hasMinimumLogs) {
+            val ovulationAvg = points.firstOrNull { it.phase == "ovulation" }?.averageScore
+            val lutealAvg = points.firstOrNull { it.phase == "luteal" }?.averageScore
+            val menstruationAvg = points.firstOrNull { it.phase == "menstruation" }?.averageScore
+
+            if (ovulationAvg != null && lutealAvg != null && (ovulationAvg - lutealAvg) > 1.0) {
+                insights.add("mood_insight_ovulation_higher")
+            }
+            if (menstruationAvg != null && menstruationAvg < 2.0) {
+                insights.add("mood_insight_menstruation_dip")
+            }
+        }
+
+        return MoodTrendResult(
+            totalLogCount = totalLogs,
+            hasMinimumLogs = hasMinimumLogs,
+            phases = points,
+            insightKeys = insights
+        )
     }
 }

@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.LocalAppLanguage
 import com.example.components.CycleTrendChart
+import com.example.components.MoodPatternChart
 import com.example.constants.Translations
 import com.example.ui.theme.LocalVelvetColors
 import com.example.ui.theme.PrimaryPink
@@ -76,6 +77,15 @@ fun InsightsScreen(
             fallbackStartDate = storageHelper.lastPeriodStart,
             fallbackPeriodDuration = storageHelper.periodDuration,
             language = lang
+        )
+    }
+
+    val moodTrend = remember(logs, storageHelper.lastPeriodStart, storageHelper.cycleLength, storageHelper.periodDuration) {
+        InsightsEngine.getMoodTrend(
+            allLogsByDate = logs,
+            lastPeriodStart = storageHelper.lastPeriodStart,
+            cycleLength = storageHelper.cycleLength,
+            periodDuration = storageHelper.periodDuration
         )
     }
 
@@ -216,6 +226,9 @@ fun InsightsScreen(
             barColor = SecondaryPink,
             testTagPrefix = "period_duration_trend"
         )
+
+        // Phase 30: Mood Pattern Chart (Free, no gating; shows data-availability prompt under 10 logs)
+        MoodPatternChart(moodTrend = moodTrend)
 
         // Non-blocking prompt when user has not logged daily symptoms yet
         if (logs.isEmpty()) {
