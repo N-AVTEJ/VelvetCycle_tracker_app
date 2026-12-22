@@ -259,7 +259,18 @@ object Translations {
             "onboarding_welcome_subtitle" to "Your personal cycle companion",
             "onboarding_get_started" to "Get started",
             "cycle_ring_of_days" to "of %d days",
-            "cycle_ring_day_label" to "Cycle day %d of %d, %s phase"
+            "cycle_ring_day_label" to "Cycle day %d of %d, %s phase",
+            "past_cycles_header" to "Past cycles",
+            "past_cycles_empty" to "Complete your first cycle to see history here",
+            "past_cycle_row_format" to "Cycle %d: %s – %s (%d days) [%d day cycle]",
+            "past_cycle_duration_summary" to "%s – %s (%d days) · %d day cycle",
+            "cycle_details_symptoms_summary" to "Symptoms summary",
+            "cycle_details_mood_summary" to "Mood summary",
+            "cycle_details_logs_title" to "Logs in this cycle",
+            "cycle_details_no_symptoms" to "No symptoms logged during this cycle",
+            "cycle_details_no_moods" to "No moods logged during this cycle",
+            "cycle_details_no_logs" to "No daily logs recorded during this cycle.",
+            "period_start_logged_toast" to "New period start logged & previous cycle saved!"
         ),
         "हिंदी" to mapOf(
             "app_name" to "वेलवेट साइकिल",
@@ -513,7 +524,18 @@ object Translations {
             "onboarding_welcome_subtitle" to "आपकी व्यक्तिगत चक्र साथी",
             "onboarding_get_started" to "शुरू करें",
             "cycle_ring_of_days" to "%d दिनों में से",
-            "cycle_ring_day_label" to "चक्र का दिन %d / %d, %s चरण"
+            "cycle_ring_day_label" to "चक्र का दिन %d / %d, %s चरण",
+            "past_cycles_header" to "पिछले चक्र",
+            "past_cycles_empty" to "इतिहास देखने के लिए अपना पहला चक्र पूरा करें",
+            "past_cycle_row_format" to "चक्र %d: %s – %s (%d दिन) [%d दिन का चक्र]",
+            "past_cycle_duration_summary" to "%s – %s (%d दिन) · %d दिन का चक्र",
+            "cycle_details_symptoms_summary" to "लक्षणों का सारांश",
+            "cycle_details_mood_summary" to "मूड का सारांश",
+            "cycle_details_logs_title" to "इस चक्र के लॉग",
+            "cycle_details_no_symptoms" to "इस चक्र में कोई लक्षण दर्ज नहीं किया गया",
+            "cycle_details_no_moods" to "इस चक्र में कोई मूड दर्ज नहीं किया गया",
+            "cycle_details_no_logs" to "इस चक्र में कोई दैनिक लॉग दर्ज नहीं है।",
+            "period_start_logged_toast" to "नए मासिक धर्म की शुरुआत दर्ज हुई और पिछला चक्र सहेजा गया!"
         ),
         "తెలుగు" to mapOf(
             "app_name" to "వెల్వెట్ సైకిల్",
@@ -767,7 +789,18 @@ object Translations {
             "onboarding_welcome_subtitle" to "మీ వ్యక్తిగత సైకిల్ సహచరి",
             "onboarding_get_started" to "ప్రారంభించు",
             "cycle_ring_of_days" to "%d రోజులలో",
-            "cycle_ring_day_label" to "సైకిల్ రోజు %d / %d, %s దశ"
+            "cycle_ring_day_label" to "సైకిల్ రోజు %d / %d, %s దశ",
+            "past_cycles_header" to "గత చక్రాలు",
+            "past_cycles_empty" to "చరిత్రను చూడటానికి మీ మొదటి చక్రాన్ని పూర్తి చేయండి",
+            "past_cycle_row_format" to "చక్రం %d: %s – %s (%d రోజులు) [%d రోజుల చక్రం]",
+            "past_cycle_duration_summary" to "%s – %s (%d రోజులు) · %d రోజుల చక్రం",
+            "cycle_details_symptoms_summary" to "లక్షణాల సారాంశం",
+            "cycle_details_mood_summary" to "మూడ్ సారాంశం",
+            "cycle_details_logs_title" to "ఈ చక్రంలోని లాగ్స్",
+            "cycle_details_no_symptoms" to "ఈ చక్రంలో లక్షణాలు నమోదు కాలేదు",
+            "cycle_details_no_moods" to "ఈ చక్రంలో మూడ్‌లు నమోదు కాలేదు",
+            "cycle_details_no_logs" to "ఈ చక్రంలో రోజువారీ లాగ్స్ ఏవీ నమోదు కాలేదు.",
+            "period_start_logged_toast" to "కొత్త పీరియడ్ ప్రారంభం నమోదైంది & మునుపటి చక్రం సేవ్ చేయబడింది!"
         )
     )
 

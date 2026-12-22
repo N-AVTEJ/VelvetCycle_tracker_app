@@ -400,6 +400,17 @@ class StorageHelper(private val context: Context) {
         jsonObject.put("notes", logData.notes)
 
         saveSecure("log_$dateStr", jsonObject.toString())
+
+        val parsedLogDate = try { LocalDate.parse(dateStr) } catch (_: Exception) { null }
+        if (parsedLogDate != null && CycleHistoryHelper.shouldAutoRecordNewPeriodStart(
+                lastPeriodStart = lastPeriodStart,
+                logDate = parsedLogDate,
+                flow = logData.flow
+            )
+        ) {
+            recordNewPeriodStart(parsedLogDate)
+        }
+
         if (dateStr == LocalDate.now().toString()) {
             updateStreak()
         }
@@ -451,11 +462,77 @@ class StorageHelper(private val context: Context) {
         return result
     }
 
+    // --- PAST CYCLE HISTORY ('cycle_history' encrypted in SecureStore, max 12) ---
+
+    fun getStoredCycleHistory(): List<PastCycleEntry> {
+        val raw = getSecure(CycleHistoryHelper.KEY_CYCLE_HISTORY)
+        return CycleHistoryHelper.deserializeHistory(raw)
+    }
+
+    fun saveStoredCycleHistory(entries: List<PastCycleEntry>) {
+        val serialized = CycleHistoryHelper.serializeHistory(entries)
+        saveSecure(CycleHistoryHelper.KEY_CYCLE_HISTORY, serialized)
+    }
+
+    /**
+     * Records a newly logged period start date:
+     * - If after current lastPeriodStart, saves the previous completed cycle to 'cycle_history'
+     *   and updates lastPeriodStart.
+     * - If before current lastPeriodStart, inserts the historical cycle into 'cycle_history'
+     *   without regressing current lastPeriodStart.
+     */
+    fun recordNewPeriodStart(newStartDate: LocalDate) {
+        val currentStart = lastPeriodStart
+        if (newStartDate == currentStart) return
+
+        val allLogs = getAllLogs()
+        val stored = getStoredCycleHistory()
+
+        if (newStartDate.isAfter(currentStart)) {
+            val completed = CycleHistoryHelper.buildCompletedCycle(
+                previousStart = currentStart,
+                nextStart = newStartDate,
+                defaultPeriodDuration = periodDuration,
+                allLogs = allLogs
+            )
+            if (completed != null) {
+                saveStoredCycleHistory(CycleHistoryHelper.upsertCompletedCycle(stored, completed))
+            }
+            lastPeriodStart = newStartDate
+        } else {
+            val nextBoundary = stored
+                .map { it.startDate }
+                .plus(currentStart)
+                .filter { it.isAfter(newStartDate) }
+                .minOrNull() ?: currentStart
+
+            val completed = CycleHistoryHelper.buildCompletedCycle(
+                previousStart = newStartDate,
+                nextStart = nextBoundary,
+                defaultPeriodDuration = periodDuration,
+                allLogs = allLogs
+            )
+            if (completed != null) {
+                saveStoredCycleHistory(CycleHistoryHelper.upsertCompletedCycle(stored, completed))
+            }
+        }
+    }
+
+    fun getPastCyclesForDisplay(): List<PastCycleEntry> {
+        return CycleHistoryHelper.resolvePastCyclesForDisplay(
+            storedHistory = getStoredCycleHistory(),
+            lastPeriodStart = lastPeriodStart,
+            defaultPeriodDuration = periodDuration,
+            allLogs = getAllLogs()
+        )
+    }
+
     fun getCycleHistory(): List<CycleRecord> {
         val logs = getAllLogs()
-        val flowDates = logs.filter { 
-            it.value.flow == "Light" || it.value.flow == "Medium" || it.value.flow == "Heavy" 
-        }.keys.mapNotNull { 
+        val storedHistory = getStoredCycleHistory()
+        val flowDates = logs.filter {
+            it.value.flow == "Light" || it.value.flow == "Medium" || it.value.flow == "Heavy"
+        }.keys.mapNotNull {
             try { LocalDate.parse(it) } catch (e: Exception) { null }
         }.sorted()
 
@@ -466,6 +543,12 @@ class StorageHelper(private val context: Context) {
                 detectedPeriods.add(date)
             }
             lastDate = date
+        }
+
+        storedHistory.forEach { entry ->
+            if (!detectedPeriods.contains(entry.startDate)) {
+                detectedPeriods.add(entry.startDate)
+            }
         }
 
         val onboardingStart = lastPeriodStart
@@ -480,7 +563,7 @@ class StorageHelper(private val context: Context) {
             val duration = if (i < detectedPeriods.size - 1) {
                 ChronoUnit.DAYS.between(start, detectedPeriods[i + 1]).toInt()
             } else {
-                cycleLength
+                storedHistory.firstOrNull { it.startDate == start }?.cycleLengthDays ?: cycleLength
             }
             val notesStr = logs[start.toString()]?.notes ?: ""
             records.add(CycleRecord(

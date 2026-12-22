@@ -831,7 +831,11 @@ fun LogScreen(storageHelper: StorageHelper) {
                     symptoms = selectedSymptoms.toList(),
                     notes = notesText
                 )
+                val previousStart = storageHelper.lastPeriodStart
                 storageHelper.saveLog(todayStr, logData)
+                if (storageHelper.lastPeriodStart != previousStart) {
+                    com.example.utils.NotificationHelper.scheduleAllNotifications(context, storageHelper)
+                }
                 // Security: discard transient transcript from memory once structured log is saved
                 heardTranscript = null
                 detectedSummary = null

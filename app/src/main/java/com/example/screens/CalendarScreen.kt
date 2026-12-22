@@ -39,6 +39,9 @@ import com.example.ui.theme.FertileGreen
 import com.example.ui.theme.LocalVelvetColors
 import com.example.ui.theme.SecondaryPink
 import com.example.ui.theme.Teal
+import com.example.utils.CycleHistoryHelper
+import com.example.utils.NotificationHelper
+import com.example.utils.PastCycleEntry
 import com.example.utils.StorageHelper
 import kotlinx.coroutines.delay
 import java.time.LocalDate
@@ -65,9 +68,18 @@ fun CalendarScreen(
     var currentMonth by remember { mutableStateOf(YearMonth.now()) }
     var selectedDate by remember { mutableStateOf<LocalDate?>(LocalDate.now()) }
 
-    val lastPeriodStart = storageHelper.lastPeriodStart
+    var lastPeriodStart by remember { mutableStateOf(storageHelper.lastPeriodStart) }
     val cycleLength = storageHelper.cycleLength
     val periodDuration = storageHelper.periodDuration
+    var pastCycles by remember { mutableStateOf(storageHelper.getPastCyclesForDisplay()) }
+    var selectedCycleForModal by remember { mutableStateOf<Pair<Int, PastCycleEntry>?>(null) }
+
+    LaunchedEffect(isUnlocked) {
+        if (isUnlocked) {
+            lastPeriodStart = storageHelper.lastPeriodStart
+            pastCycles = storageHelper.getPastCyclesForDisplay()
+        }
+    }
 
     val today = LocalDate.now()
 
@@ -667,6 +679,36 @@ fun CalendarScreen(
                         lineHeight = 18.sp
                     )
 
+                    if (!date.isAfter(today) && date != lastPeriodStart) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        OutlinedButton(
+                            onClick = {
+                                storageHelper.recordNewPeriodStart(date)
+                                lastPeriodStart = storageHelper.lastPeriodStart
+                                pastCycles = storageHelper.getPastCyclesForDisplay()
+                                NotificationHelper.scheduleAllNotifications(context, storageHelper)
+                                Toast.makeText(
+                                    context,
+                                    Translations.t("period_start_logged_toast", lang),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            },
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.pinkAccent),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, colors.pinkAccent),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .testTag("log_period_start_btn")
+                        ) {
+                            Text(
+                                text = Translations.t("log_period_start", lang),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+
                     Spacer(modifier = Modifier.height(16.dp))
                     HorizontalDivider(color = colors.border, thickness = 0.5.dp)
                     Spacer(modifier = Modifier.height(16.dp))
@@ -787,8 +829,335 @@ fun CalendarScreen(
                 }
             }
         }
+
+        // --- Phase 28: Past Cycle History View (maximum 12 past cycles) ---
+        val visiblePastCycles = pastCycles.take(CycleHistoryHelper.MAX_PAST_CYCLES)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp, bottom = 16.dp)
+                .testTag("past_cycles_section"),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = Translations.t("past_cycles_header", lang),
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary
+                )
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = colors.pinkAccent.copy(alpha = 0.12f),
+                    modifier = Modifier.testTag("past_cycles_count_badge")
+                ) {
+                    Text(
+                        text = visiblePastCycles.size.toString(),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.pinkAccent,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+            }
+
+            if (visiblePastCycles.isEmpty()) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("past_cycles_empty_card"),
+                    colors = CardDefaults.cardColors(containerColor = colors.cardBackground),
+                    shape = RoundedCornerShape(12.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Text(
+                        text = Translations.t("past_cycles_empty", lang),
+                        fontSize = 14.sp,
+                        color = colors.textSecondary,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 24.dp)
+                    )
+                }
+            } else {
+                visiblePastCycles.forEachIndexed { index, cycle ->
+                    val cycleNum = index + 1
+                    val rowTitle = CycleHistoryHelper.formatCycleRowTitle(cycleNum, cycle, lang)
+                    Card(
+                        onClick = { selectedCycleForModal = cycleNum to cycle },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("past_cycle_row_$cycleNum"),
+                        colors = CardDefaults.cardColors(containerColor = colors.cardBackground),
+                        shape = RoundedCornerShape(12.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(colors.pinkAccent),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = cycleNum.toString(),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                            }
+
+                            Text(
+                                text = rowTitle,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = colors.textPrimary,
+                                lineHeight = 19.sp,
+                                modifier = Modifier.weight(1f)
+                            )
+
+                            Icon(
+                                imageVector = Icons.Default.ChevronRight,
+                                contentDescription = rowTitle,
+                                tint = colors.textSecondary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Past cycle logs summary modal
+    selectedCycleForModal?.let { (cycleNum, cycle) ->
+        val allLogs = remember(cycle) { storageHelper.getAllLogs() }
+        val summary = remember(cycle, allLogs) {
+            CycleHistoryHelper.summarizeLogsForCycle(cycle, allLogs)
+        }
+        val modalTitle = CycleHistoryHelper.formatCycleRowTitle(cycleNum, cycle, lang)
+
+        AlertDialog(
+            onDismissRequest = { selectedCycleForModal = null },
+            containerColor = colors.cardBackground,
+            titleContentColor = colors.textPrimary,
+            textContentColor = colors.textSecondary,
+            modifier = Modifier.testTag("past_cycle_detail_modal"),
+            title = {
+                Text(
+                    text = modalTitle,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary,
+                    lineHeight = 22.sp
+                )
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 380.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    // Symptoms summary
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = Translations.t("cycle_details_symptoms_summary", lang),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.pinkAccent
+                        )
+                        if (summary.symptomCounts.isEmpty()) {
+                            Text(
+                                text = Translations.t("cycle_details_no_symptoms", lang),
+                                fontSize = 13.sp,
+                                color = colors.textSecondary
+                            )
+                        } else {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                summary.symptomCounts.forEach { (symptom, count) ->
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(colors.pinkAccent.copy(alpha = 0.1f))
+                                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                                    ) {
+                                        Text(
+                                            text = "${translateCycleSymptomName(symptom, lang)} ×$count",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            color = colors.pinkAccent
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(color = colors.border, thickness = 0.5.dp)
+
+                    // Mood summary
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = Translations.t("cycle_details_mood_summary", lang),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.pinkAccent
+                        )
+                        if (summary.moodCounts.isEmpty()) {
+                            Text(
+                                text = Translations.t("cycle_details_no_moods", lang),
+                                fontSize = 13.sp,
+                                color = colors.textSecondary
+                            )
+                        } else {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                summary.moodCounts.forEach { (mood, count) ->
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(colors.background)
+                                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                                    ) {
+                                        Text(
+                                            text = "$mood ×$count",
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            color = colors.textPrimary
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(color = colors.border, thickness = 0.5.dp)
+
+                    // Individual logs inside this cycle
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = Translations.t("cycle_details_logs_title", lang),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.pinkAccent
+                        )
+                        if (summary.logsInCycle.isEmpty()) {
+                            Text(
+                                text = Translations.t("cycle_details_no_logs", lang),
+                                fontSize = 13.sp,
+                                color = colors.textSecondary
+                            )
+                        } else {
+                            summary.logsInCycle.forEach { (logDate, logData) ->
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(colors.background)
+                                        .padding(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = Translations.formatDate(logDate, lang),
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = colors.textPrimary
+                                        )
+                                        if (logData.mood.isNotEmpty()) {
+                                            Text(text = logData.mood, fontSize = 16.sp)
+                                        }
+                                    }
+                                    if (logData.flow.isNotEmpty() && !logData.flow.equals("None", ignoreCase = true)) {
+                                        Text(
+                                            text = "${Translations.t("flow_today", lang)}: ${translateCycleFlowLabel(logData.flow, lang)}",
+                                            fontSize = 12.sp,
+                                            color = colors.textSecondary
+                                        )
+                                    }
+                                    if (logData.symptoms.isNotEmpty()) {
+                                        Text(
+                                            text = logData.symptoms.joinToString(", ") { translateCycleSymptomName(it, lang) },
+                                            fontSize = 12.sp,
+                                            color = colors.pinkAccent
+                                        )
+                                    }
+                                    if (logData.notes.isNotBlank()) {
+                                        Text(
+                                            text = logData.notes,
+                                            fontSize = 12.sp,
+                                            color = colors.textSecondary
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { selectedCycleForModal = null },
+                    modifier = Modifier.testTag("past_cycle_modal_close_btn")
+                ) {
+                    Text(
+                        text = Translations.t("btn_got_it", lang),
+                        fontWeight = FontWeight.Bold,
+                        color = colors.pinkAccent
+                    )
+                }
+            }
+        )
     }
 }
+}
+
+private fun translateCycleFlowLabel(flow: String, lang: String): String = when (flow.lowercase().trim()) {
+    "spotting" -> Translations.t("flow_spotting", lang)
+    "light" -> Translations.t("flow_light", lang)
+    "medium" -> Translations.t("flow_medium", lang)
+    "heavy" -> Translations.t("flow_heavy", lang)
+    else -> Translations.t("flow_none", lang)
+}
+
+private fun translateCycleSymptomName(symptom: String, lang: String): String = when (symptom.lowercase().trim()) {
+    "cramps" -> Translations.t("sym_cramps", lang)
+    "headache" -> Translations.t("sym_headache", lang)
+    "bloating" -> Translations.t("sym_bloating", lang)
+    "acne" -> Translations.t("sym_acne", lang)
+    "fatigue" -> Translations.t("sym_fatigue", lang)
+    "mood swings" -> Translations.t("sym_mood_swings", lang)
+    "backache" -> Translations.t("sym_backache", lang)
+    "breast tenderness" -> Translations.t("sym_breast_tenderness", lang)
+    "cravings" -> Translations.t("sym_cravings", lang)
+    "nausea" -> Translations.t("sym_nausea", lang)
+    "heavy bleeding" -> Translations.t("sym_heavy_bleeding", lang)
+    "severe cramps" -> Translations.t("sym_severe_cramps", lang)
+    "severe pain" -> Translations.t("sym_severe_pain", lang)
+    else -> symptom
 }
 
 private fun isPeriodDay(date: LocalDate, lastPeriodStart: LocalDate, cycleLength: Int, periodDuration: Int): Boolean {
