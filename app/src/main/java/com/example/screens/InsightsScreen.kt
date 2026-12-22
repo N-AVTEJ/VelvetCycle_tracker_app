@@ -34,12 +34,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.LocalAppLanguage
+import com.example.components.CycleTrendChart
 import com.example.constants.Translations
 import com.example.ui.theme.LocalVelvetColors
 import com.example.ui.theme.PrimaryPink
+import com.example.ui.theme.SecondaryPink
 import com.example.utils.InsightsEngine
 import com.example.utils.PdfExportHelper
 import com.example.utils.StorageHelper
+import com.example.utils.TrendChartHelper
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -53,176 +56,218 @@ fun InsightsScreen(
     val lang = LocalAppLanguage.current
     val scrollState = rememberScrollState()
 
-    // Retrieve all logs and cycle history
+    // Retrieve all logs and cycle history (never gated — free & open to every user)
     val logs = storageHelper.getAllLogs()
     val cycleHistory = storageHelper.getCycleHistory()
+    val pastCycles = storageHelper.getPastCyclesForDisplay()
 
-    // Determine if we have enough data (at least 1 logged day with symptoms or flow)
-    val hasData = logs.isNotEmpty()
+    val cycleLengthSeries = remember(pastCycles, storageHelper.lastPeriodStart, storageHelper.cycleLength, lang) {
+        TrendChartHelper.buildCycleLengthTrend(
+            pastCycles = pastCycles,
+            fallbackStartDate = storageHelper.lastPeriodStart,
+            fallbackCycleLength = storageHelper.cycleLength,
+            language = lang
+        )
+    }
 
-    if (!hasData) {
-        // --- EMPTY STATE ---
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(colors.background)
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+    val periodDurationSeries = remember(pastCycles, storageHelper.lastPeriodStart, storageHelper.periodDuration, lang) {
+        TrendChartHelper.buildPeriodDurationTrend(
+            pastCycles = pastCycles,
+            fallbackStartDate = storageHelper.lastPeriodStart,
+            fallbackPeriodDuration = storageHelper.periodDuration,
+            language = lang
+        )
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.background)
+            .verticalScroll(scrollState)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // Header
+        Text(
+            text = Translations.t("insights_header", lang),
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            color = colors.textPrimary,
+            modifier = Modifier.padding(vertical = 4.dp)
+        )
+
+        // Calculate Metrics
+        val avgCycle = if (pastCycles.isNotEmpty()) {
+            pastCycles.map { it.cycleLengthDays }.average().toInt()
+        } else if (cycleHistory.isNotEmpty()) {
+            cycleHistory.map { it.duration }.average().toInt()
+        } else {
+            storageHelper.cycleLength
+        }
+        val avgPeriod = if (pastCycles.isNotEmpty()) {
+            pastCycles.map { it.periodDurationDays }.average().toInt()
+        } else {
+            storageHelper.periodDuration
+        }
+        val totalTracked = if (pastCycles.isNotEmpty()) pastCycles.size else cycleHistory.size
+        val lastPeriodFormatted = Translations.formatDate(storageHelper.lastPeriodStart, lang)
+
+        // Aggregate symptoms once for both Doctor Flag checklist and Frequency chart
+        val symptomsMap = remember(logs) {
+            val map = mutableMapOf<String, Int>()
+            logs.values.forEach { log ->
+                log.symptoms.forEach { s ->
+                    map[s] = (map[s] ?: 0) + 1
+                }
+            }
+            map
+        }
+        val topSymptoms = remember(symptomsMap) {
+            symptomsMap.entries.sortedByDescending { it.value }.take(5)
+        }
+        val lastThreePeriodDates = remember(cycleHistory) {
+            cycleHistory.take(3).map { it.startDate }
+        }
+
+        // Phase 20: Symptom-to-Doctor Flag (strictly local, >=3 cycles required, 30-day SecureStore dismissal)
+        val doctorFlag = remember(logs, totalTracked) {
+            InsightsEngine.checkDoctorFlag(logs, totalTracked)
+        }
+        var isDoctorCardDismissed by remember {
+            mutableStateOf(
+                InsightsEngine.isDoctorFlagDismissed(storageHelper.doctorFlagDismissedUntil)
+            )
+        }
+
+        AnimatedVisibility(
+            visible = doctorFlag?.shouldFlag == true && !isDoctorCardDismissed,
+            exit = shrinkVertically() + fadeOut()
         ) {
-            Text(
-                text = "🌸",
-                fontSize = 80.sp,
-                modifier = Modifier.padding(bottom = 16.dp)
+            DoctorFlagSupportCard(
+                avgCycle = avgCycle,
+                avgPeriod = avgPeriod,
+                topSymptoms = topSymptoms.map { it.key to it.value },
+                lastThreePeriodDates = lastThreePeriodDates,
+                lang = lang,
+                onExportSummary = {
+                    val summaryText = InsightsEngine.buildDoctorSummaryText(
+                        avgCycleLength = avgCycle,
+                        avgPeriodDuration = avgPeriod,
+                        topSymptoms = topSymptoms.map { it.key to it.value },
+                        lastThreePeriodDates = lastThreePeriodDates
+                    )
+                    InsightsEngine.shareDoctorSummary(context, summaryText)
+                },
+                onDismiss = {
+                    storageHelper.dismissDoctorFlagFor30Days()
+                    isDoctorCardDismissed = true
+                }
             )
-            Text(
-                text = Translations.t("no_insights_title", lang),
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = colors.textPrimary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-            Text(
-                text = Translations.t("no_insights_subtitle", lang),
-                fontSize = 14.sp,
-                color = colors.textSecondary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(bottom = 24.dp)
-            )
-            Button(
-                onClick = onNavigateToLog,
-                colors = ButtonDefaults.buttonColors(containerColor = colors.pinkAccent),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier
-                    .fillMaxWidth(0.7f)
-                    .height(48.dp)
-                    .testTag("navigate_to_log_btn")
-            ) {
-                Text(
-                    text = Translations.t("log_today", lang),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp
+        }
+
+        // Section 1: Stats Grid (2x2)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatCard(
+                    title = Translations.t("avg_cycle_length", lang),
+                    value = "$avgCycle",
+                    unit = "days",
+                    icon = Icons.Default.Schedule,
+                    modifier = Modifier.weight(1f)
+                )
+                StatCard(
+                    title = Translations.t("avg_period_duration", lang),
+                    value = "$avgPeriod",
+                    unit = "days",
+                    icon = Icons.AutoMirrored.Filled.Assignment,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatCard(
+                    title = Translations.t("cycles_tracked", lang),
+                    value = "$totalTracked",
+                    unit = "cycles",
+                    icon = Icons.Default.BarChart,
+                    modifier = Modifier.weight(1f)
+                )
+                StatCard(
+                    title = Translations.t("last_period_date", lang),
+                    value = lastPeriodFormatted,
+                    unit = "",
+                    icon = Icons.Default.CalendarToday,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
-    } else {
-        // --- DATA STATE ---
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(colors.background)
-                .verticalScroll(scrollState)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // Header
-            Text(
-                text = Translations.t("most_common_symptoms", lang).replace("Most common symptoms", "Insights").replace("सबसे आम लक्षण", "आंकड़े").replace("సాధారణంగా కనిపించే లక్షణాలు", "అంతర్దృష్టులు"),
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = colors.textPrimary,
-                modifier = Modifier.padding(vertical = 4.dp)
-            )
 
-            // Calculate Metrics
-            val avgCycle = if (cycleHistory.isNotEmpty()) {
-                cycleHistory.map { it.duration }.average().toInt()
-            } else {
-                storageHelper.cycleLength
-            }
-            val avgPeriod = storageHelper.periodDuration
-            val totalTracked = cycleHistory.size
-            val lastPeriodFormatted = Translations.formatDate(storageHelper.lastPeriodStart, lang)
+        // Phase 29: 6-Month Cycle Length Trend Graph (Free, always visible, no gating)
+        CycleTrendChart(
+            title = Translations.t("trend_cycle_length_title", lang),
+            series = cycleLengthSeries,
+            barColor = PrimaryPink,
+            testTagPrefix = "cycle_length_trend"
+        )
 
-            // Aggregate symptoms once for both Doctor Flag checklist and Frequency chart
-            val symptomsMap = remember(logs) {
-                val map = mutableMapOf<String, Int>()
-                logs.values.forEach { log ->
-                    log.symptoms.forEach { s ->
-                        map[s] = (map[s] ?: 0) + 1
-                    }
-                }
-                map
-            }
-            val topSymptoms = remember(symptomsMap) {
-                symptomsMap.entries.sortedByDescending { it.value }.take(5)
-            }
-            val lastThreePeriodDates = remember(cycleHistory) {
-                cycleHistory.take(3).map { it.startDate }
-            }
+        // Phase 29: 6-Month Period Duration Trend Graph (Lighter pink #F4C0D1)
+        CycleTrendChart(
+            title = Translations.t("trend_period_duration_title", lang),
+            series = periodDurationSeries,
+            barColor = SecondaryPink,
+            testTagPrefix = "period_duration_trend"
+        )
 
-            // Phase 20: Symptom-to-Doctor Flag (strictly local, >=3 cycles required, 30-day SecureStore dismissal)
-            val doctorFlag = remember(logs, totalTracked) {
-                InsightsEngine.checkDoctorFlag(logs, totalTracked)
-            }
-            var isDoctorCardDismissed by remember {
-                mutableStateOf(
-                    InsightsEngine.isDoctorFlagDismissed(storageHelper.doctorFlagDismissedUntil)
-                )
-            }
-
-            AnimatedVisibility(
-                visible = doctorFlag?.shouldFlag == true && !isDoctorCardDismissed,
-                exit = shrinkVertically() + fadeOut()
+        // Non-blocking prompt when user has not logged daily symptoms yet
+        if (logs.isEmpty()) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("insights_log_prompt_card"),
+                colors = CardDefaults.cardColors(containerColor = colors.cardBackground),
+                shape = RoundedCornerShape(16.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
-                DoctorFlagSupportCard(
-                    avgCycle = avgCycle,
-                    avgPeriod = avgPeriod,
-                    topSymptoms = topSymptoms.map { it.key to it.value },
-                    lastThreePeriodDates = lastThreePeriodDates,
-                    lang = lang,
-                    onExportSummary = {
-                        val summaryText = InsightsEngine.buildDoctorSummaryText(
-                            avgCycleLength = avgCycle,
-                            avgPeriodDuration = avgPeriod,
-                            topSymptoms = topSymptoms.map { it.key to it.value },
-                            lastThreePeriodDates = lastThreePeriodDates
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(text = "🌸", fontSize = 36.sp)
+                    Text(
+                        text = Translations.t("no_insights_title", lang),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.textPrimary,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = Translations.t("no_insights_subtitle", lang),
+                        fontSize = 13.sp,
+                        color = colors.textSecondary,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Button(
+                        onClick = onNavigateToLog,
+                        colors = ButtonDefaults.buttonColors(containerColor = colors.pinkAccent),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth(0.7f)
+                            .height(48.dp)
+                            .testTag("navigate_to_log_btn")
+                    ) {
+                        Text(
+                            text = Translations.t("log_today", lang),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp,
+                            color = colors.cardBackground
                         )
-                        InsightsEngine.shareDoctorSummary(context, summaryText)
-                    },
-                    onDismiss = {
-                        storageHelper.dismissDoctorFlagFor30Days()
-                        isDoctorCardDismissed = true
                     }
-                )
-            }
-
-            // Section 1: Stats Grid (2x2)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatCard(
-                        title = Translations.t("avg_cycle_length", lang),
-                        value = "$avgCycle",
-                        unit = "days",
-                        icon = Icons.Default.Schedule,
-                        modifier = Modifier.weight(1f)
-                    )
-                    StatCard(
-                        title = Translations.t("avg_period_duration", lang),
-                        value = "$avgPeriod",
-                        unit = "days",
-                        icon = Icons.AutoMirrored.Filled.Assignment,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatCard(
-                        title = Translations.t("cycles_tracked", lang),
-                        value = "$totalTracked",
-                        unit = "cycles",
-                        icon = Icons.Default.BarChart,
-                        modifier = Modifier.weight(1f)
-                    )
-                    StatCard(
-                        title = Translations.t("last_period_date", lang),
-                        value = lastPeriodFormatted,
-                        unit = "",
-                        icon = Icons.Default.CalendarToday,
-                        modifier = Modifier.weight(1f)
-                    )
                 }
             }
+        }
 
             // Section 2: Symptom Frequency Horizontal Bar Chart
             Card(
@@ -376,8 +421,7 @@ fun InsightsScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
-        }
+        Spacer(modifier = Modifier.height(16.dp))
     }
 }
 

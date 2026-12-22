@@ -270,7 +270,12 @@ object Translations {
             "cycle_details_no_symptoms" to "No symptoms logged during this cycle",
             "cycle_details_no_moods" to "No moods logged during this cycle",
             "cycle_details_no_logs" to "No daily logs recorded during this cycle.",
-            "period_start_logged_toast" to "New period start logged & previous cycle saved!"
+            "period_start_logged_toast" to "New period start logged & previous cycle saved!",
+            "insights_header" to "Insights",
+            "trend_cycle_length_title" to "Your cycle length over 6 months",
+            "trend_period_duration_title" to "Your period duration over 6 months",
+            "trend_average_days" to "Average: %d days",
+            "trend_log_more_cycles" to "Log more cycles to see full trend"
         ),
         "हिंदी" to mapOf(
             "app_name" to "वेलवेट साइकिल",
@@ -535,7 +540,12 @@ object Translations {
             "cycle_details_no_symptoms" to "इस चक्र में कोई लक्षण दर्ज नहीं किया गया",
             "cycle_details_no_moods" to "इस चक्र में कोई मूड दर्ज नहीं किया गया",
             "cycle_details_no_logs" to "इस चक्र में कोई दैनिक लॉग दर्ज नहीं है।",
-            "period_start_logged_toast" to "नए मासिक धर्म की शुरुआत दर्ज हुई और पिछला चक्र सहेजा गया!"
+            "period_start_logged_toast" to "नए मासिक धर्म की शुरुआत दर्ज हुई और पिछला चक्र सहेजा गया!",
+            "insights_header" to "आंकड़े",
+            "trend_cycle_length_title" to "पिछले 6 महीनों में आपके चक्र की अवधि",
+            "trend_period_duration_title" to "पिछले 6 महीनों में आपके मासिक धर्म की अवधि",
+            "trend_average_days" to "औसत: %d दिन",
+            "trend_log_more_cycles" to "पूरा ट्रेंड देखने के लिए और चक्र दर्ज करें"
         ),
         "తెలుగు" to mapOf(
             "app_name" to "వెల్వెట్ సైకిల్",
@@ -800,7 +810,12 @@ object Translations {
             "cycle_details_no_symptoms" to "ఈ చక్రంలో లక్షణాలు నమోదు కాలేదు",
             "cycle_details_no_moods" to "ఈ చక్రంలో మూడ్‌లు నమోదు కాలేదు",
             "cycle_details_no_logs" to "ఈ చక్రంలో రోజువారీ లాగ్స్ ఏవీ నమోదు కాలేదు.",
-            "period_start_logged_toast" to "కొత్త పీరియడ్ ప్రారంభం నమోదైంది & మునుపటి చక్రం సేవ్ చేయబడింది!"
+            "period_start_logged_toast" to "కొత్త పీరియడ్ ప్రారంభం నమోదైంది & మునుపటి చక్రం సేవ్ చేయబడింది!",
+            "insights_header" to "అంతర్దృష్టులు",
+            "trend_cycle_length_title" to "6 నెలల్లో మీ సైకిల్ వ్యవధి",
+            "trend_period_duration_title" to "6 నెలల్లో మీ పీరియడ్ వ్యవధి",
+            "trend_average_days" to "సగటు: %d రోజులు",
+            "trend_log_more_cycles" to "పూర్తి ట్రెండ్ చూడటానికి మరిన్ని చక్రాలు నమోదు చేయండి"
         )
     )
 
