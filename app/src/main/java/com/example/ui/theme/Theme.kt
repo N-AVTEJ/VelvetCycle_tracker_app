@@ -26,7 +26,12 @@ data class VelvetColors(
     val comfortBgEnd: Color = Color(0xFFFAD3E2),
     val comfortCardBackground: Color = Color(0xFFFFF8FA),
     val comfortBorder: Color = Color(0xFFF0B7CB),
-    val comfortPillBackground: Color = Color(0xFFFCE6EF)
+    val comfortPillBackground: Color = Color(0xFFFCE6EF),
+    val ringTrack: Color = CycleRingTrackLight,
+    val phaseMenstruationColor: Color = PhaseMenstruationColor,
+    val phaseFollicularColor: Color = PhaseFollicularColor,
+    val phaseOvulationColor: Color = PhaseOvulationColor,
+    val phaseLutealColor: Color = PhaseLutealColor
 )
 
 val LightVelvetColors = VelvetColors(
@@ -42,7 +47,8 @@ val LightVelvetColors = VelvetColors(
     comfortBgEnd = Color(0xFFF8D0E0),
     comfortCardBackground = Color(0xFFFFF8FA),
     comfortBorder = Color(0xFFEEB5C9),
-    comfortPillBackground = Color(0xFFFBE6EF)
+    comfortPillBackground = Color(0xFFFBE6EF),
+    ringTrack = CycleRingTrackLight
 )
 
 val DarkVelvetColors = VelvetColors(
@@ -58,7 +64,8 @@ val DarkVelvetColors = VelvetColors(
     comfortBgEnd = Color(0xFF2C1B24),
     comfortCardBackground = Color(0xFF492E3D),
     comfortBorder = Color(0xFF6B4358),
-    comfortPillBackground = Color(0xFF563647)
+    comfortPillBackground = Color(0xFF563647),
+    ringTrack = CycleRingTrackDark
 )
 
 val LocalVelvetColors = staticCompositionLocalOf { LightVelvetColors }

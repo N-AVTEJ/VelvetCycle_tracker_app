@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.LocalAppLanguage
+import com.example.components.CycleRing
 import com.example.constants.Translations
 import com.example.ui.theme.LocalVelvetColors
 import com.example.ui.theme.Teal
@@ -637,10 +638,24 @@ fun HomeScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CycleRing(
+                        cycleDay = currentCycleDay,
+                        cycleLength = cycleLength,
+                        phase = currentPhase,
+                        phaseLabel = phaseTitle
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
                 Text(
                     text = Translations.t("day_x_of_cycle", lang, currentCycleDay),
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Black,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
                     color = colors.textPrimary
                 )
 

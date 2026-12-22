@@ -257,7 +257,9 @@ object Translations {
             "settings_about_streak" to "Current streak: %d days, Longest streak: %d days",
             "onboarding_welcome_title" to "Welcome to VelvetCycle 🌸",
             "onboarding_welcome_subtitle" to "Your personal cycle companion",
-            "onboarding_get_started" to "Get started"
+            "onboarding_get_started" to "Get started",
+            "cycle_ring_of_days" to "of %d days",
+            "cycle_ring_day_label" to "Cycle day %d of %d, %s phase"
         ),
         "हिंदी" to mapOf(
             "app_name" to "वेलवेट साइकिल",
@@ -509,7 +511,9 @@ object Translations {
             "settings_about_streak" to "वर्तमान स्ट्रीक: %d दिन, सबसे लंबी स्ट्रीक: %d दिन",
             "onboarding_welcome_title" to "वेलवेट साइकिल में आपका स्वागत है 🌸",
             "onboarding_welcome_subtitle" to "आपकी व्यक्तिगत चक्र साथी",
-            "onboarding_get_started" to "शुरू करें"
+            "onboarding_get_started" to "शुरू करें",
+            "cycle_ring_of_days" to "%d दिनों में से",
+            "cycle_ring_day_label" to "चक्र का दिन %d / %d, %s चरण"
         ),
         "తెలుగు" to mapOf(
             "app_name" to "వెల్వెట్ సైకిల్",
@@ -761,7 +765,9 @@ object Translations {
             "settings_about_streak" to "ప్రస్తుత స్ట్రీక్: %d రోజులు, అత్యధిక స్ట్రీక్: %d రోజులు",
             "onboarding_welcome_title" to "వెల్వెట్ సైకిల్‌కు స్వాగతం 🌸",
             "onboarding_welcome_subtitle" to "మీ వ్యక్తిగత సైకిల్ సహచరి",
-            "onboarding_get_started" to "ప్రారంభించు"
+            "onboarding_get_started" to "ప్రారంభించు",
+            "cycle_ring_of_days" to "%d రోజులలో",
+            "cycle_ring_day_label" to "సైకిల్ రోజు %d / %d, %s దశ"
         )
     )
 
