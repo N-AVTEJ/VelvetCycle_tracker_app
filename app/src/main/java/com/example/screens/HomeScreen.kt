@@ -451,9 +451,9 @@ fun HomeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("anomaly_alert_card"),
-                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFFFF8E1)),
+                    colors = CardDefaults.cardColors(containerColor = colors.warningContainerBg),
                     shape = RoundedCornerShape(16.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFFFE082))
+                    border = androidx.compose.foundation.BorderStroke(1.dp, colors.warningBorder)
                 ) {
                     Row(
                         modifier = Modifier
@@ -473,13 +473,13 @@ fun HomeScreen(
                                 text = anomalyMsg,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = androidx.compose.ui.graphics.Color(0xFF5D4037),
+                                color = colors.warningTitleText,
                                 lineHeight = 19.sp
                             )
                             Text(
                                 text = Translations.t("anomaly_subtext", lang),
                                 fontSize = 12.sp,
-                                color = androidx.compose.ui.graphics.Color(0xFF8D6E63),
+                                color = colors.warningBodyText,
                                 lineHeight = 17.sp
                             )
                         }
@@ -487,15 +487,15 @@ fun HomeScreen(
                 }
             }
 
-            // --- Phase 19: Missed Period Card (Soft light orange) ---
+            // --- Phase 19: Missed Period Card (Soft light orange / dark amber) ---
             if (isMissed) {
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("missed_period_card"),
-                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFFFF3E0)),
+                    colors = CardDefaults.cardColors(containerColor = colors.orangeNoticeBg),
                     shape = RoundedCornerShape(16.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFFFCC80))
+                    border = androidx.compose.foundation.BorderStroke(1.dp, colors.orangeNoticeBorder)
                 ) {
                     Row(
                         modifier = Modifier
@@ -512,7 +512,7 @@ fun HomeScreen(
                             text = Translations.t("missed_period_message", lang),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
-                            color = androidx.compose.ui.graphics.Color(0xFFE65100),
+                            color = colors.orangeNoticeText,
                             lineHeight = 20.sp
                         )
                     }
@@ -586,7 +586,12 @@ fun HomeScreen(
                             modifier = Modifier.weight(1f).testTag("shop_blinkit_button"),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text(shopBlinkitLabel, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = colors.cardBackground)
+                            Text(
+                                shopBlinkitLabel,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                color = androidx.compose.ui.graphics.Color.White
+                            )
                         }
 
                         Button(
@@ -1199,7 +1204,10 @@ fun HomeScreen(
                                 focusedBorderColor = colors.pinkAccent,
                                 unfocusedBorderColor = colors.border,
                                 focusedTextColor = colors.textPrimary,
-                                unfocusedTextColor = colors.textPrimary
+                                unfocusedTextColor = colors.textPrimary,
+                                focusedContainerColor = colors.inputBackground,
+                                unfocusedContainerColor = colors.inputBackground,
+                                cursorColor = colors.pinkAccent
                             )
                         )
                     }
@@ -1280,7 +1288,10 @@ fun HomeScreen(
                                 focusedBorderColor = colors.pinkAccent,
                                 unfocusedBorderColor = colors.border,
                                 focusedTextColor = colors.textPrimary,
-                                unfocusedTextColor = colors.textPrimary
+                                unfocusedTextColor = colors.textPrimary,
+                                focusedContainerColor = colors.inputBackground,
+                                unfocusedContainerColor = colors.inputBackground,
+                                cursorColor = colors.pinkAccent
                             )
                         )
                         TextButton(

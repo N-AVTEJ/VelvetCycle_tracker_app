@@ -1,9 +1,14 @@
 package com.example
 
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.WindowManager
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,6 +35,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,10 +43,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.compose.NavHost
@@ -87,9 +95,19 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        
         storageHelper = StorageHelper(this)
+        val initialBg = if (storageHelper.isDarkMode) 0xFF0D0D0D.toInt() else 0xFFFFF0F5.toInt()
+        window.setBackgroundDrawable(ColorDrawable(initialBg))
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT
+            ) { storageHelper.isDarkMode },
+            navigationBarStyle = SystemBarStyle.auto(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT
+            ) { storageHelper.isDarkMode }
+        )
         
         // FLAG_SECURE for Android screenshot prevention
         // This only works in production APK build, not Expo Go
@@ -137,10 +155,24 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         setContent {
             var isDarkTheme by remember { mutableStateOf(storageHelper.isDarkMode) }
             var appLanguage by remember { mutableStateOf(storageHelper.appLanguage) }
+            val view = LocalView.current
+
+            SideEffect {
+                val windowBg = if (isDarkTheme) 0xFF0D0D0D.toInt() else 0xFFFFF0F5.toInt()
+                window.setBackgroundDrawable(ColorDrawable(windowBg))
+                val controller = WindowCompat.getInsetsController(window, view)
+                controller.isAppearanceLightStatusBars = !isDarkTheme
+                controller.isAppearanceLightNavigationBars = !isDarkTheme
+            }
 
             MyApplicationTheme(darkTheme = isDarkTheme) {
+                val rootColors = LocalVelvetColors.current
                 CompositionLocalProvider(LocalAppLanguage provides appLanguage) {
-                    Box(modifier = Modifier.fillMaxSize()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(rootColors.background)
+                    ) {
                         if (!isUnlockedState) {
                             com.example.screens.PinScreen(
                                 storageHelper = storageHelper,
@@ -219,6 +251,7 @@ fun MainAppLayout(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        containerColor = colors.background,
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar(
@@ -276,11 +309,21 @@ fun MainAppLayout(
             }
         }
     ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = startDestination,
-            modifier = Modifier.padding(innerPadding)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(colors.background)
+                .padding(innerPadding)
         ) {
+            NavHost(
+                navController = navController,
+                startDestination = startDestination,
+                enterTransition = { fadeIn(animationSpec = tween(150)) },
+                exitTransition = { fadeOut(animationSpec = tween(150)) },
+                popEnterTransition = { fadeIn(animationSpec = tween(150)) },
+                popExitTransition = { fadeOut(animationSpec = tween(150)) },
+                modifier = Modifier.fillMaxSize()
+            ) {
             composable("onboarding") {
                 OnboardingScreen(
                     storageHelper = storageHelper,
@@ -344,6 +387,7 @@ fun MainAppLayout(
                     }
                 )
             }
+        }
         }
     }
 }

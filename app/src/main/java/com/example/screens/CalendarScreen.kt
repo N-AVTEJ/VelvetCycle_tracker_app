@@ -35,9 +35,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.example.LocalAppLanguage
 import com.example.constants.Translations
-import com.example.ui.theme.FertileGreen
 import com.example.ui.theme.LocalVelvetColors
-import com.example.ui.theme.SecondaryPink
 import com.example.ui.theme.Teal
 import com.example.utils.CycleHistoryHelper
 import com.example.utils.NotificationHelper
@@ -322,6 +320,9 @@ fun CalendarScreen(
                         enteredPin = ""
                         pinError = false
                     },
+                    containerColor = colors.cardBackground,
+                    titleContentColor = colors.textPrimary,
+                    textContentColor = colors.textSecondary,
                     icon = {
                         Icon(
                             imageVector = Icons.Default.Lock,
@@ -333,7 +334,8 @@ fun CalendarScreen(
                     title = {
                         Text(
                             text = Translations.t("cal_enter_pin_btn", lang),
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = colors.textPrimary
                         )
                     },
                     text = {
@@ -356,7 +358,16 @@ fun CalendarScreen(
                                 },
                                 singleLine = true,
                                 isError = pinError,
-                                placeholder = { Text("****") },
+                                placeholder = { Text("****", color = colors.textSecondary) },
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = colors.pinkAccent,
+                                    unfocusedBorderColor = colors.border,
+                                    focusedTextColor = colors.textPrimary,
+                                    unfocusedTextColor = colors.textPrimary,
+                                    focusedContainerColor = colors.inputBackground,
+                                    unfocusedContainerColor = colors.inputBackground,
+                                    cursorColor = colors.pinkAccent
+                                ),
                                 modifier = Modifier.testTag("input_fallback_pin")
                             )
                             if (pinError) {
@@ -400,7 +411,7 @@ fun CalendarScreen(
         } else {
             // UNLOCKED STATE: Show Security Banner and Calendar grid
             Surface(
-                color = Color(0xFFE8F5E9),
+                color = colors.successBannerBg,
                 shape = RoundedCornerShape(10.dp),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -414,13 +425,13 @@ fun CalendarScreen(
                     Icon(
                         imageVector = Icons.Default.LockOpen,
                         contentDescription = null,
-                        tint = Color(0xFF2E7D32),
+                        tint = colors.successBannerIcon,
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
                         text = Translations.t("cal_unlocked_banner", lang),
                         fontSize = 12.sp,
-                        color = Color(0xFF1B5E20),
+                        color = colors.successBannerText,
                         fontWeight = FontWeight.Medium
                     )
                 }
@@ -508,8 +519,8 @@ fun CalendarScreen(
                                 val isSelected = date == selectedDate
 
                                 val cellBgColor = when {
-                                    isPeriod -> SecondaryPink
-                                    isFertile -> FertileGreen
+                                    isPeriod -> colors.periodCellBg
+                                    isFertile -> colors.fertileCellBg
                                     else -> colors.cardBackground
                                 }
 
@@ -536,7 +547,7 @@ fun CalendarScreen(
                                             text = dayOfMonth.toString(),
                                             fontSize = 14.sp,
                                             fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (isPeriod && isSelected) colors.pinkAccent else colors.textPrimary
+                                            color = if (isPeriod && isSelected && !colors.isDark) colors.pinkAccent else colors.textPrimary
                                         )
                                         
                                         if (isOvulation) {
@@ -580,8 +591,8 @@ fun CalendarScreen(
                     val labelOvulation = Translations.t("cal_legend_ovulation", lang)
                     val labelPrepare = Translations.t("prepare_day", lang)
 
-                    LegendItem(color = SecondaryPink, label = labelPeriod, isDot = true)
-                    LegendItem(color = FertileGreen, label = labelFertile, isDot = true)
+                    LegendItem(color = colors.periodCellBg, label = labelPeriod, isDot = true)
+                    LegendItem(color = colors.fertileCellBg, label = labelFertile, isDot = true)
                     LegendItem(color = Teal, label = labelOvulation, isDot = true)
                     LegendItem(color = Color(0xFFFF8C42), label = labelPrepare, isDot = true)
                 }
@@ -655,7 +666,7 @@ fun CalendarScreen(
                                         isPeriod -> colors.pinkAccent
                                         isPrepare -> Color(0xFFFF8C42)
                                         isOvulation -> Teal
-                                        isFertile -> FertileGreen
+                                        isFertile -> colors.fertileCellBg
                                         else -> colors.border
                                     }
                                 )

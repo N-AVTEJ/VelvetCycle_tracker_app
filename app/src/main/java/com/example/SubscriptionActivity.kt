@@ -1,9 +1,11 @@
 package com.example
 
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -30,11 +32,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import com.example.constants.Translations
 import com.example.ui.theme.LocalVelvetColors
 import com.example.ui.theme.MyApplicationTheme
@@ -61,15 +65,32 @@ class SubscriptionActivity : ComponentActivity(), PaymentResultWithDataListener 
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-
         storageHelper = StorageHelper(this)
         paymentManager = PaymentManager(this)
+        val initialBg = if (storageHelper.isDarkMode) 0xFF0D0D0D.toInt() else 0xFFFFF0F5.toInt()
+        window.setBackgroundDrawable(ColorDrawable(initialBg))
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT
+            ) { storageHelper.isDarkMode },
+            navigationBarStyle = SystemBarStyle.auto(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT
+            ) { storageHelper.isDarkMode }
+        )
 
         setContent {
             val lang = remember { storageHelper.appLanguage }
+            val isDark = remember { storageHelper.isDarkMode }
+            val view = LocalView.current
+            SideEffect {
+                val controller = WindowCompat.getInsetsController(window, view)
+                controller.isAppearanceLightStatusBars = !isDark
+                controller.isAppearanceLightNavigationBars = !isDark
+            }
             CompositionLocalProvider(LocalAppLanguage provides lang) {
-                MyApplicationTheme {
+                MyApplicationTheme(darkTheme = isDark) {
                     val colors = LocalVelvetColors.current
                     Scaffold(
                         modifier = Modifier
@@ -116,11 +137,14 @@ class SubscriptionActivity : ComponentActivity(), PaymentResultWithDataListener 
                         if (isSuccessDialogVisible) {
                             AlertDialog(
                                 onDismissRequest = { isSuccessDialogVisible = false },
+                                containerColor = colors.cardBackground,
+                                titleContentColor = colors.textPrimary,
+                                textContentColor = colors.textSecondary,
                                 icon = {
                                     Icon(
                                         imageVector = Icons.Default.CheckCircle,
                                         contentDescription = null,
-                                        tint = Color(0xFF4CAF50),
+                                        tint = if (colors.isDark) colors.successBannerIcon else Color(0xFF4CAF50),
                                         modifier = Modifier.size(48.dp)
                                     )
                                 },
@@ -128,6 +152,7 @@ class SubscriptionActivity : ComponentActivity(), PaymentResultWithDataListener 
                                     Text(
                                         text = Translations.t("sub_active_title", lang),
                                         fontWeight = FontWeight.Bold,
+                                        color = colors.textPrimary,
                                         textAlign = TextAlign.Center
                                     )
                                 },
@@ -139,6 +164,7 @@ class SubscriptionActivity : ComponentActivity(), PaymentResultWithDataListener 
                                             lastPaymentId,
                                             storageHelper.subscriptionPlan.replaceFirstChar { it.uppercase() }
                                         ),
+                                        color = colors.textSecondary,
                                         textAlign = TextAlign.Center
                                     )
                                 },
@@ -161,6 +187,9 @@ class SubscriptionActivity : ComponentActivity(), PaymentResultWithDataListener 
                         if (isErrorDialogVisible) {
                             AlertDialog(
                                 onDismissRequest = { isErrorDialogVisible = false },
+                                containerColor = colors.cardBackground,
+                                titleContentColor = colors.textPrimary,
+                                textContentColor = colors.textSecondary,
                                 icon = {
                                     Icon(
                                         imageVector = Icons.Default.Star,
@@ -173,12 +202,14 @@ class SubscriptionActivity : ComponentActivity(), PaymentResultWithDataListener 
                                     Text(
                                         text = Translations.t("sub_error_title", lang),
                                         fontWeight = FontWeight.Bold,
+                                        color = colors.textPrimary,
                                         textAlign = TextAlign.Center
                                     )
                                 },
                                 text = {
                                     Text(
                                         text = paymentStatusMessage ?: Translations.t("sub_error_default", lang),
+                                        color = colors.textSecondary,
                                         textAlign = TextAlign.Center
                                     )
                                 },
@@ -263,7 +294,7 @@ private fun SubscriptionContent(
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
-                containerColor = if (isPremium) Color(0xFFE8F5E9) else colors.cardBackground
+                containerColor = if (isPremium) colors.successBannerBg else colors.cardBackground
             ),
             shape = RoundedCornerShape(16.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -278,13 +309,16 @@ private fun SubscriptionContent(
                     modifier = Modifier
                         .size(64.dp)
                         .clip(CircleShape)
-                        .background(if (isPremium) Color(0xFF4CAF50).copy(alpha = 0.15f) else colors.pinkAccent.copy(alpha = 0.15f)),
+                        .background(
+                            if (isPremium) colors.successBannerIcon.copy(alpha = 0.16f)
+                            else colors.pinkAccent.copy(alpha = 0.15f)
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.WorkspacePremium,
                         contentDescription = null,
-                        tint = if (isPremium) Color(0xFF2E7D32) else colors.pinkAccent,
+                        tint = if (isPremium) colors.successBannerIcon else colors.pinkAccent,
                         modifier = Modifier.size(36.dp)
                     )
                 }
@@ -295,7 +329,7 @@ private fun SubscriptionContent(
                     text = if (isPremium) Translations.t("sub_hero_active", lang) else Translations.t("sub_hero_unlock", lang),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = if (isPremium) Color(0xFF1B5E20) else colors.textPrimary,
+                    color = if (isPremium) colors.successBannerText else colors.textPrimary,
                     textAlign = TextAlign.Center
                 )
 
@@ -438,6 +472,17 @@ private fun SubscriptionContent(
                 }
 
                 if (showConfigSection) {
+                    val fieldColors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = colors.pinkAccent,
+                        unfocusedBorderColor = colors.border,
+                        focusedTextColor = colors.textPrimary,
+                        unfocusedTextColor = colors.textPrimary,
+                        focusedLabelColor = colors.pinkAccent,
+                        unfocusedLabelColor = colors.textSecondary,
+                        focusedContainerColor = colors.inputBackground,
+                        unfocusedContainerColor = colors.inputBackground,
+                        cursorColor = colors.pinkAccent
+                    )
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(
                         value = razorpayKeyInput,
@@ -446,6 +491,7 @@ private fun SubscriptionContent(
                             storageHelper.razorpayKeyId = it
                         },
                         label = { Text(Translations.t("sub_lbl_rzp_key", lang)) },
+                        colors = fieldColors,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("input_razorpay_key"),
@@ -460,6 +506,7 @@ private fun SubscriptionContent(
                             storageHelper.monthlyPlanId = it
                         },
                         label = { Text(Translations.t("sub_lbl_monthly_id", lang)) },
+                        colors = fieldColors,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("input_monthly_plan_id"),
@@ -474,6 +521,7 @@ private fun SubscriptionContent(
                             storageHelper.yearlyPlanId = it
                         },
                         label = { Text(Translations.t("sub_lbl_yearly_id", lang)) },
+                        colors = fieldColors,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("input_yearly_plan_id"),

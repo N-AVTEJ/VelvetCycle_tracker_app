@@ -279,8 +279,8 @@ fun LogScreen(storageHelper: StorageHelper) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFFFFF3E0))
-                    .border(1.dp, Color(0xFFFFB74D), RoundedCornerShape(12.dp))
+                    .background(colors.orangeNoticeBg)
+                    .border(1.dp, colors.orangeNoticeBorder, RoundedCornerShape(12.dp))
                     .padding(12.dp)
                     .testTag("day_before_banner_log")
             ) {
@@ -288,7 +288,7 @@ fun LogScreen(storageHelper: StorageHelper) {
                     text = Translations.t("period_expected_tomorrow_log", lang),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
-                    color = Color(0xFFE65100),
+                    color = colors.orangeNoticeText,
                     lineHeight = 18.sp
                 )
             }
@@ -666,8 +666,8 @@ fun LogScreen(storageHelper: StorageHelper) {
                         Button(
                             onClick = { selectedFlow = flow },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isSelected) colors.pinkAccent else colors.background,
-                                contentColor = if (isSelected) colors.cardBackground else colors.textPrimary
+                                containerColor = if (isSelected) colors.pinkAccent else colors.inputBackground,
+                                contentColor = if (isSelected) Color.White else colors.textPrimary
                             ),
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
@@ -749,8 +749,8 @@ fun LogScreen(storageHelper: StorageHelper) {
                                 }
                             },
                             shape = RoundedCornerShape(20.dp),
-                            color = if (isSelected) colors.pinkAccent.copy(alpha = 0.08f) else colors.background,
-                            border = if (isSelected) BorderStroke(1.5.dp, colors.pinkAccent) else null,
+                            color = if (isSelected) colors.pinkAccent.copy(alpha = 0.08f) else colors.inputBackground,
+                            border = if (isSelected) BorderStroke(1.5.dp, colors.pinkAccent) else BorderStroke(1.dp, colors.border),
                             modifier = Modifier
                                 .height(36.dp)
                                 .testTag("symptom_chip_$symptom")
@@ -815,7 +815,10 @@ fun LogScreen(storageHelper: StorageHelper) {
                         focusedBorderColor = colors.pinkAccent,
                         unfocusedBorderColor = colors.border,
                         focusedTextColor = colors.textPrimary,
-                        unfocusedTextColor = colors.textPrimary
+                        unfocusedTextColor = colors.textPrimary,
+                        focusedContainerColor = colors.inputBackground,
+                        unfocusedContainerColor = colors.inputBackground,
+                        cursorColor = colors.pinkAccent
                     ),
                     textStyle = TextStyle(fontSize = 13.sp)
                 )
@@ -853,7 +856,7 @@ fun LogScreen(storageHelper: StorageHelper) {
                 text = Translations.t("save_log", lang),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
-                color = colors.cardBackground
+                color = Color.White
             )
         }
         

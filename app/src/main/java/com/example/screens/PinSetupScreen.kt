@@ -301,14 +301,14 @@ fun PinSetupScreen(
                                 modifier = Modifier
                                     .size(96.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0xFFE8F5E9))
+                                    .background(colors.successBannerBg)
                                     .testTag("success_checkmark_container"),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Check,
                                     contentDescription = Translations.t("pin_success_desc", lang),
-                                    tint = Color(0xFF4CAF50),
+                                    tint = if (colors.isDark) colors.successBannerIcon else Color(0xFF4CAF50),
                                     modifier = Modifier
                                         .size(48.dp)
                                         .graphicsLayer {

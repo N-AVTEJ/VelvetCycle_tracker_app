@@ -10,8 +10,8 @@ val FertileGreen = Color(0xFFC8EEDD)
 val Teal = Color(0xFF4ECDC4)
 
 val SecondaryPink = Color(0xFFF4C0D1)
-val GrayText = Color(0xFF757575)
-val BorderColor = Color(0xFFE0E0E0)
+val GrayText = Color(0xFF888888)
+val BorderColor = Color(0xFFF0F0F0)
 val CardShadowColor = Color(0x0F000000)
 
 // Phase 27: Cycle Ring Phase & Track Colors
@@ -21,4 +21,8 @@ val PhaseOvulationColor = Color(0xFF4CAF50)
 val PhaseLutealColor = Color(0xFFFF8C42)
 val CycleRingTrackLight = Color(0xFFF0F0F0)
 val CycleRingTrackDark = Color(0xFF2E2E2E)
+
+// Phase 33: Dark-mode calendar cell fills (light text #F5F5F5 stays legible)
+val DarkPeriodCellBg = Color(0xFF5A2238)
+val DarkFertileCellBg = Color(0xFF1B3A2C)
 

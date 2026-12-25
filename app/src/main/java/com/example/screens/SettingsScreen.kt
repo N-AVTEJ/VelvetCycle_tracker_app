@@ -431,7 +431,10 @@ fun SettingsScreen(
                                         focusedBorderColor = colors.pinkAccent,
                                         unfocusedBorderColor = colors.border,
                                         focusedTextColor = colors.textPrimary,
-                                        unfocusedTextColor = colors.textPrimary
+                                        unfocusedTextColor = colors.textPrimary,
+                                        focusedContainerColor = colors.inputBackground,
+                                        unfocusedContainerColor = colors.inputBackground,
+                                        cursorColor = colors.pinkAccent
                                     ),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -605,12 +608,16 @@ fun SettingsScreen(
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(colors.background)
                                     .clickable {
-                                        val cal = java.util.Calendar.getInstance()
                                         val parts = periodReminderTime.split(":")
                                         val hour = parts.getOrNull(0)?.toIntOrNull() ?: 8
                                         val minute = parts.getOrNull(1)?.toIntOrNull() ?: 0
-                                        
-                                        android.app.TimePickerDialog(context, { _, h, m ->
+                                        val pickerTheme = if (colors.isDark) {
+                                            android.R.style.Theme_DeviceDefault_Dialog_Alert
+                                        } else {
+                                            android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+                                        }
+
+                                        android.app.TimePickerDialog(context, pickerTheme, { _, h, m ->
                                             val newTime = String.format("%02d:%02d", h, m)
                                             periodReminderTime = newTime
                                             storageHelper.periodReminderTime = newTime
@@ -666,12 +673,16 @@ fun SettingsScreen(
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(colors.background)
                                     .clickable {
-                                        val cal = Calendar.getInstance()
                                         val parts = dailyLogTime.split(":")
                                         val hour = parts.getOrNull(0)?.toIntOrNull() ?: 20
                                         val minute = parts.getOrNull(1)?.toIntOrNull() ?: 0
-                                        
-                                        TimePickerDialog(context, { _, h, m ->
+                                        val pickerTheme = if (colors.isDark) {
+                                            android.R.style.Theme_DeviceDefault_Dialog_Alert
+                                        } else {
+                                            android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+                                        }
+
+                                        TimePickerDialog(context, pickerTheme, { _, h, m ->
                                             val newTime = String.format("%02d:%02d", h, m)
                                             dailyLogTime = newTime
                                             storageHelper.dailyLogReminderTime = newTime
@@ -789,8 +800,8 @@ fun SettingsScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color(0xFFFFF3CD))
-                                .border(1.dp, Color(0xFFFFEBAA), RoundedCornerShape(12.dp))
+                                .background(colors.warningContainerBg)
+                                .border(1.dp, colors.warningBorder, RoundedCornerShape(12.dp))
                                 .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -798,7 +809,7 @@ fun SettingsScreen(
                             Text(text = "⚠️", fontSize = 24.sp, modifier = Modifier.testTag("privacy_unprotected_warning_icon"))
                             Text(
                                 text = Translations.t("settings_unprotected_warn", lang),
-                                color = Color(0xFF856404),
+                                color = colors.warningTitleText,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
                                 modifier = Modifier.weight(1f).testTag("privacy_unprotected_warning_text")
@@ -1120,7 +1131,7 @@ fun SettingsScreen(
                                 onThemeChanged(it)
                             },
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = colors.cardBackground,
+                                checkedThumbColor = Color.White,
                                 checkedTrackColor = colors.pinkAccent,
                                 uncheckedThumbColor = colors.textSecondary,
                                 uncheckedTrackColor = colors.border
@@ -1157,7 +1168,7 @@ fun SettingsScreen(
                                 storageHelper.showShareButtonOnHome = checked
                             },
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = colors.cardBackground,
+                                checkedThumbColor = Color.White,
                                 checkedTrackColor = colors.pinkAccent,
                                 uncheckedThumbColor = colors.textSecondary,
                                 uncheckedTrackColor = colors.border
@@ -1240,9 +1251,9 @@ fun SettingsScreen(
                             .fillMaxWidth()
                             .testTag("delete_data_btn")
                     ) {
-                        Icon(imageVector = Icons.Default.DeleteForever, contentDescription = null, tint = colors.cardBackground, modifier = Modifier.size(18.dp))
+                        Icon(imageVector = Icons.Default.DeleteForever, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = Translations.t("btn_delete_data", lang), color = colors.cardBackground, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(text = Translations.t("btn_delete_data", lang), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                 }
             }
@@ -1424,7 +1435,7 @@ fun SettingsScreen(
                                     .clip(CircleShape)
                                     .background(
                                         if (isSelected) colors.pinkAccent.copy(alpha = 0.2f)
-                                        else colors.background
+                                        else colors.inputBackground
                                     )
                                     .border(
                                         width = if (isSelected) 2.dp else 1.dp,
@@ -1651,7 +1662,7 @@ fun NotificationToggleItem(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = colors.cardBackground,
+                checkedThumbColor = Color.White,
                 checkedTrackColor = colors.pinkAccent,
                 uncheckedThumbColor = colors.textSecondary,
                 uncheckedTrackColor = colors.border

@@ -275,7 +275,7 @@ fun InsightsScreen(
                             text = Translations.t("log_today", lang),
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
-                            color = colors.cardBackground
+                            color = Color.White
                         )
                     }
                 }
@@ -423,14 +423,14 @@ fun InsightsScreen(
                 Icon(
                     imageVector = Icons.Default.PictureAsPdf,
                     contentDescription = null,
-                    tint = colors.cardBackground,
+                    tint = Color.White,
                     modifier = Modifier.padding(end = 8.dp)
                 )
                 Text(
                     text = Translations.t("export_pdf_report", lang),
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
-                    color = colors.cardBackground
+                    color = Color.White
                 )
             }
 
@@ -510,11 +510,11 @@ private fun DoctorFlagSupportCard(
     onDismiss: () -> Unit
 ) {
     val colors = LocalVelvetColors.current
-    val isDark = colors.background == Color(0xFF0D0D0D)
+    val isDark = colors.isDark
 
     val cardContainer = if (isDark) Color(0xFF231D20) else Color(0xFFFFF8F5)
     val cardBorder = colors.pinkAccent.copy(alpha = if (isDark) 0.45f else 0.3f)
-    val checklistContainer = if (isDark) Color(0xFF171416) else Color(0xFFFFFFFF)
+    val checklistContainer = if (isDark) colors.inputBackground else colors.cardBackground
     val daysUnit = Translations.t("unit_days", lang)
 
     val formattedSymptoms = if (topSymptoms.isEmpty()) {

@@ -5,7 +5,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -31,8 +30,9 @@ fun PinDots(
     flashSuccess: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val pinkAccent = Color(0xFFD4537E)
-    val successColor = Color(0xFF4CAF50)
+    val colors = LocalVelvetColors.current
+    val pinkAccent = colors.pinkAccent
+    val successColor = if (colors.isDark) colors.successBannerIcon else Color(0xFF4CAF50)
 
     val shakeOffset = remember { Animatable(0f) }
     LaunchedEffect(isShaking) {
@@ -74,9 +74,8 @@ fun SinglePinDot(
     borderColor: Color,
     testTag: String
 ) {
-    val isDark = isSystemInDarkTheme()
     val colors = LocalVelvetColors.current
-    val emptyBg = if (isDark) colors.cardBackground else Color.White
+    val emptyBg = colors.cardBackground
     val scale = remember { Animatable(1.0f) }
 
     LaunchedEffect(isFilled) {

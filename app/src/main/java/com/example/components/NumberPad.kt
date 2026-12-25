@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -126,27 +125,14 @@ fun NumberButton(
     letters: String,
     onClick: () -> Unit
 ) {
-    val isDark = isSystemInDarkTheme()
     val colors = LocalVelvetColors.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
-    // Background color: flashes to light pink (#FFF0F5) on press
-    val backgroundColor = when {
-        isPressed -> Color(0xFFFFF0F5)
-        isDark -> Color(0xFF1A1A1A)
-        else -> Color.White
-    }
-
-    // Border color
-    val borderColor = if (isDark) Color(0xFF2A2A2A) else Color(0xFFF0F0F0)
-
-    // Text color
-    val textColor = when {
-        isPressed -> Color(0xFFD4537E) // flash pink accent text on press
-        isDark -> Color(0xFFF5F5F5)
-        else -> Color(0xFF1A1A2E)
-    }
+    val pressedBg = if (colors.isDark) colors.pinkAccent.copy(alpha = 0.22f) else colors.background
+    val backgroundColor = if (isPressed) pressedBg else colors.cardBackground
+    val borderColor = colors.border
+    val textColor = if (isPressed) colors.pinkAccent else colors.textPrimary
 
     Box(
         modifier = Modifier
@@ -156,7 +142,7 @@ fun NumberButton(
             .border(BorderStroke(1.dp, borderColor), CircleShape)
             .clickable(
                 interactionSource = interactionSource,
-                indication = null, // Disable default gray ripple to let our pink flash shine
+                indication = null,
                 onClick = onClick
             )
             .testTag("pin_btn_$digit"),
@@ -179,7 +165,7 @@ fun NumberButton(
                     text = letters,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Normal,
-                    color = if (isPressed) Color(0xFFD4537E).copy(alpha = 0.8f) else colors.textSecondary,
+                    color = if (isPressed) colors.pinkAccent.copy(alpha = 0.8f) else colors.textSecondary,
                     lineHeight = 10.sp
                 )
             }
@@ -193,23 +179,14 @@ fun NumberButtonIcon(
     onClick: () -> Unit,
     testTag: String
 ) {
-    val isDark = isSystemInDarkTheme()
     val colors = LocalVelvetColors.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
-    val backgroundColor = when {
-        isPressed -> Color(0xFFFFF0F5)
-        isDark -> Color(0xFF1A1A1A)
-        else -> Color.White
-    }
-
-    val borderColor = if (isDark) Color(0xFF2A2A2A) else Color(0xFFF0F0F0)
-    val contentColor = when {
-        isPressed -> Color(0xFFD4537E)
-        isDark -> Color(0xFFF5F5F5)
-        else -> Color(0xFF1A1A2E)
-    }
+    val pressedBg = if (colors.isDark) colors.pinkAccent.copy(alpha = 0.22f) else colors.background
+    val backgroundColor = if (isPressed) pressedBg else colors.cardBackground
+    val borderColor = colors.border
+    val contentColor = if (isPressed) colors.pinkAccent else colors.textPrimary
 
     Box(
         modifier = Modifier

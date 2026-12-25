@@ -355,7 +355,7 @@ fun OnboardingScreen(
                                     onClick = { navigateToStep(OnboardingNavigationHelper.STEP_NAME) },
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = colors.pinkAccent,
-                                        contentColor = colors.cardBackground
+                                        contentColor = Color.White
                                     ),
                                     shape = RoundedCornerShape(16.dp),
                                     modifier = Modifier
@@ -404,7 +404,10 @@ fun OnboardingScreen(
                                         focusedBorderColor = colors.pinkAccent,
                                         unfocusedBorderColor = colors.border,
                                         focusedTextColor = colors.textPrimary,
-                                        unfocusedTextColor = colors.textPrimary
+                                        unfocusedTextColor = colors.textPrimary,
+                                        focusedContainerColor = colors.inputBackground,
+                                        unfocusedContainerColor = colors.inputBackground,
+                                        cursorColor = colors.pinkAccent
                                     ),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -429,8 +432,14 @@ fun OnboardingScreen(
                                         .fillMaxWidth()
                                         .padding(horizontal = 8.dp)
                                         .clickable {
+                                            val dialogTheme = if (colors.isDark) {
+                                                android.R.style.Theme_DeviceDefault_Dialog_Alert
+                                            } else {
+                                                android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+                                            }
                                             DatePickerDialog(
                                                 context,
+                                                dialogTheme,
                                                 { _, year, month, dayOfMonth ->
                                                     lastPeriodStart = LocalDate.of(year, month + 1, dayOfMonth)
                                                 },
@@ -500,7 +509,7 @@ fun OnboardingScreen(
                                                 .minimumInteractiveComponentSize()
                                                 .size(48.dp)
                                                 .clip(CircleShape)
-                                                .background(if (isSelected) colors.pinkAccent else colors.cardBackground)
+                                                .background(if (isSelected) colors.pinkAccent else colors.inputBackground)
                                                 .border(
                                                     width = 1.dp,
                                                     color = if (isSelected) colors.pinkAccent else colors.border,
@@ -515,7 +524,7 @@ fun OnboardingScreen(
                                                 text = num.toString(),
                                                 fontSize = 16.sp,
                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                                color = if (isSelected) colors.cardBackground else colors.textPrimary
+                                                color = if (isSelected) Color.White else colors.textPrimary
                                             )
                                         }
                                     }
@@ -550,7 +559,7 @@ fun OnboardingScreen(
                                                 .minimumInteractiveComponentSize()
                                                 .aspectRatio(1f)
                                                 .clip(CircleShape)
-                                                .background(if (isSelected) colors.pinkAccent else colors.cardBackground)
+                                                .background(if (isSelected) colors.pinkAccent else colors.inputBackground)
                                                 .border(
                                                     width = 1.dp,
                                                     color = if (isSelected) colors.pinkAccent else colors.border,
@@ -565,7 +574,7 @@ fun OnboardingScreen(
                                                 text = num.toString(),
                                                 fontSize = 16.sp,
                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                                color = if (isSelected) colors.cardBackground else colors.textPrimary
+                                                color = if (isSelected) Color.White else colors.textPrimary
                                             )
                                         }
                                     }
@@ -625,8 +634,8 @@ fun OnboardingScreen(
                         colors = ButtonDefaults.buttonColors(
                             containerColor = colors.pinkAccent,
                             disabledContainerColor = colors.pinkAccent.copy(alpha = 0.4f),
-                            contentColor = colors.cardBackground,
-                            disabledContentColor = colors.cardBackground.copy(alpha = 0.6f)
+                            contentColor = Color.White,
+                            disabledContentColor = Color.White.copy(alpha = 0.6f)
                         ),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
