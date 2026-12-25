@@ -84,7 +84,7 @@ fun CalendarScreen(
     val today = LocalDate.now()
 
     // Header values
-    val calendarHeaderLabel = if (lang == "हिंदी") "चक्र कैलेंडर" else if (lang == "తెలుగు") "చక్ర క్యాలెండర్" else "Cycle Calendar"
+    val calendarHeaderLabel = Translations.t("cal_header", lang)
 
     // Formatters
     val monthYearText = if (lang == "हिंदी" || lang == "తెలుగు") {
@@ -117,19 +117,19 @@ fun CalendarScreen(
                         super.onAuthenticationSucceeded(result)
                         isUnlocked = true
                         authErrorMsg = null
-                        Toast.makeText(context, if (lang == "हिंदी") "कैलेंडर अनलॉक हुआ! 🔓" else "Calendar unlocked! 🔓", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, Translations.t("cal_unlocked_toast", lang), Toast.LENGTH_SHORT).show()
                     }
 
                     override fun onAuthenticationFailed() {
                         super.onAuthenticationFailed()
-                        authErrorMsg = if (lang == "हिंदी") "बायोमेट्रिक सत्यापन विफल रहा" else if (lang == "తెలుగు") "ధృవీకరణ విఫలమైంది" else "Authentication failed. Try again."
+                        authErrorMsg = Translations.t("cal_auth_failed", lang)
                     }
                 }
             )
 
-            val promptTitle = if (lang == "हिंदी") "स्वास्थ्य डेटा अनलॉक करें" else if (lang == "తెలుగు") "ఆరోగ్య డేటాను అన్‌లాక్ చేయండి" else "Unlock Health Data"
-            val promptSubtitle = if (lang == "हिंदी") "चक्र कैलेंडर देखने के लिए अपनी उंगली या चेहरे का उपयोग करें" else if (lang == "తెలుగు") "క్యాలెండర్ చూడటానికి వేలిముద్ర లేదా ఫేస్ ఉపయోగించండి" else "Use fingerprint or face unlock to view cycle calendar"
-            val promptNegative = if (lang == "हिंदी") "पिन / रद्द करें" else if (lang == "తెలుగు") "పిన్ / రద్దు" else "Cancel / Use PIN"
+            val promptTitle = Translations.t("cal_prompt_title", lang)
+            val promptSubtitle = Translations.t("cal_prompt_sub", lang)
+            val promptNegative = Translations.t("cal_prompt_neg", lang)
 
             val promptInfo = BiometricPrompt.PromptInfo.Builder()
                 .setTitle(promptTitle)
@@ -191,7 +191,7 @@ fun CalendarScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Lock,
-                        contentDescription = "Lock Calendar",
+                        contentDescription = Translations.t("cal_lock_desc", lang),
                         tint = colors.pinkAccent
                     )
                 }
@@ -231,7 +231,7 @@ fun CalendarScreen(
                     }
 
                     Text(
-                        text = if (lang == "हिंदी") "स्वास्थ्य डेटा सुरक्षित है 🔒" else if (lang == "తెలుగు") "ఆరోగ్య డేటా సురక్షితం 🔒" else "Protected Health Data 🔒",
+                        text = Translations.t("cal_protected_title", lang),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = colors.textPrimary,
@@ -239,9 +239,7 @@ fun CalendarScreen(
                     )
 
                     Text(
-                        text = if (lang == "हिंदी") "कैलेंडर स्वास्थ्य डेटा देखने के लिए androidx.biometric का उपयोग करके फ़िंगरप्रिंट या चेहरे का सत्यापन आवश्यक है।"
-                        else if (lang == "తెలుగు") "క్యాలెండర్ వివరాలను చూడటానికి androidx.biometric ద్వారా వేలిముద్ర లేదా ఫేస్ అన్‌లాక్ అవసరం."
-                        else "Fingerprint or face unlock is required via androidx.biometric before displaying your sensitive menstrual calendar.",
+                        text = Translations.t("cal_protected_body", lang),
                         fontSize = 13.sp,
                         color = colors.textSecondary,
                         textAlign = TextAlign.Center
@@ -282,7 +280,7 @@ fun CalendarScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = if (lang == "हिंदी") "बायोमेट्रिक (फ़िंगरप्रिंट / फ़ेस) से अनलॉक करें" else if (lang == "తెలుగు") "బయోమెట్రిక్ తో అన్‌లాక్ చేయండి" else "Unlock with Fingerprint / Face",
+                            text = Translations.t("cal_unlock_bio_btn", lang),
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp
@@ -306,7 +304,7 @@ fun CalendarScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = if (lang == "हिंदी") "सुरक्षा पिन दर्ज करें" else "Enter Security PIN",
+                                text = Translations.t("cal_enter_pin_btn", lang),
                                 color = colors.pinkAccent,
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 13.sp
@@ -334,7 +332,7 @@ fun CalendarScreen(
                     },
                     title = {
                         Text(
-                            text = if (lang == "हिंदी") "सुरक्षा पिन दर्ज करें" else "Enter Security PIN",
+                            text = Translations.t("cal_enter_pin_btn", lang),
                             fontWeight = FontWeight.Bold
                         )
                     },
@@ -344,7 +342,7 @@ fun CalendarScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = if (lang == "हिंदी") "कैलेंडर देखने के लिए अपना 4-अंकीय पिन दर्ज करें:" else "Enter your 4-digit PIN to access the calendar:",
+                                text = Translations.t("cal_pin_dialog_sub", lang),
                                 fontSize = 13.sp,
                                 color = colors.textSecondary
                             )
@@ -363,7 +361,7 @@ fun CalendarScreen(
                             )
                             if (pinError) {
                                 Text(
-                                    text = if (lang == "हिंदी") "गलत पिन!" else "Incorrect PIN!",
+                                    text = Translations.t("cal_incorrect_pin", lang),
                                     color = MaterialTheme.colorScheme.error,
                                     fontSize = 12.sp
                                 )
@@ -385,7 +383,7 @@ fun CalendarScreen(
                             colors = ButtonDefaults.buttonColors(containerColor = colors.pinkAccent),
                             modifier = Modifier.testTag("btn_confirm_fallback_pin")
                         ) {
-                            Text("Unlock", color = Color.White)
+                            Text(Translations.t("cal_unlock_btn", lang), color = Color.White)
                         }
                     },
                     dismissButton = {
@@ -394,7 +392,7 @@ fun CalendarScreen(
                             enteredPin = ""
                             pinError = false
                         }) {
-                            Text("Cancel", color = colors.textSecondary)
+                            Text(Translations.t("share_cancel_btn", lang), color = colors.textSecondary)
                         }
                     }
                 )
@@ -420,7 +418,7 @@ fun CalendarScreen(
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = if (lang == "हिंदी") "स्वास्थ्य डेटा सुरक्षित रूप से अनलॉक किया गया (androidx.biometric)" else "Health Data Authenticated via androidx.biometric",
+                        text = Translations.t("cal_unlocked_banner", lang),
                         fontSize = 12.sp,
                         color = Color(0xFF1B5E20),
                         fontWeight = FontWeight.Medium
@@ -449,7 +447,7 @@ fun CalendarScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = { currentMonth = currentMonth.minusMonths(1) }) {
-                        Icon(imageVector = Icons.Default.ChevronLeft, contentDescription = "Previous Month", tint = colors.pinkAccent)
+                        Icon(imageVector = Icons.Default.ChevronLeft, contentDescription = Translations.t("cal_prev_month", lang), tint = colors.pinkAccent)
                     }
                     Text(
                         text = monthYearText,
@@ -458,18 +456,17 @@ fun CalendarScreen(
                         color = colors.textPrimary
                     )
                     IconButton(onClick = { currentMonth = currentMonth.plusMonths(1) }) {
-                        Icon(imageVector = Icons.Default.ChevronRight, contentDescription = "Next Month", tint = colors.pinkAccent)
+                        Icon(imageVector = Icons.Default.ChevronRight, contentDescription = Translations.t("cal_next_month", lang), tint = colors.pinkAccent)
                     }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Weekday initials
-                val weekdays = when (lang) {
-                    "हिंदी" -> listOf("सोम", "मं", "बुध", "गु", "शु", "श", "र")
-                    "తెలుగు" -> listOf("సోమ", "మం", "బుధ", "గురు", "శుక్ర", "శని", "ఆది")
-                    else -> listOf("M", "T", "W", "T", "F", "S", "S")
-                }
+                val weekdays = listOf(
+                    "cal_wd_mon", "cal_wd_tue", "cal_wd_wed",
+                    "cal_wd_thu", "cal_wd_fri", "cal_wd_sat", "cal_wd_sun"
+                ).map { Translations.t(it, lang) }
                 Row(modifier = Modifier.fillMaxWidth()) {
                     weekdays.forEach { day ->
                         Text(
@@ -578,10 +575,10 @@ fun CalendarScreen(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    val labelPeriod = if (lang == "हिंदी") "मासिक धर्म के दिन" else if (lang == "తెలుగు") "పీరియడ్ రోజులు" else "Period days"
-                    val labelFertile = if (lang == "हिंदी") "उर्वर अवधि" else if (lang == "తెలుగు") "సంతానోత్పత్తి సమయం" else "Fertile window"
-                    val labelOvulation = if (lang == "हिंदी") "डिंबोत्सर्जन दिवस" else if (lang == "తెలుగు") "అండవిడుదల రోజు" else "Ovulation"
-                    val labelPrepare = if (lang == "हिंदी") "तैयारी का दिन" else if (lang == "తెలుగు") "సిద్ధమవ్వాల్సిన రోజు" else "Prepare day"
+                    val labelPeriod = Translations.t("period_days", lang)
+                    val labelFertile = Translations.t("fertile_window", lang)
+                    val labelOvulation = Translations.t("cal_legend_ovulation", lang)
+                    val labelPrepare = Translations.t("prepare_day", lang)
 
                     LegendItem(color = SecondaryPink, label = labelPeriod, isDot = true)
                     LegendItem(color = FertileGreen, label = labelFertile, isDot = true)
@@ -599,11 +596,11 @@ fun CalendarScreen(
             val isPrepare = isPrepareDay(date, lastPeriodStart, cycleLength)
 
             val statusTitle = when {
-                isPeriod -> if (lang == "हिंदी") "मासिक धर्म का दिन" else if (lang == "తెలుగు") "పీరియడ్ రోజు" else "Period Day"
+                isPeriod -> Translations.t("cal_status_period", lang)
                 isPrepare -> Translations.t("prepare_day", lang)
-                isOvulation -> if (lang == "हिंदी") "डिंबोत्सर्जन दिवस" else if (lang == "తెలుగు") "అండవిడుదల రోజు" else "Ovulation Day"
-                isFertile -> if (lang == "हिंदी") "उर्वर अवधि (Fertility)" else if (lang == "తెలుగు") "సంతానోత్పత్తి సమయం" else "Fertile Window"
-                else -> if (lang == "हिंदी") "सामान्य दिन" else if (lang == "తెలుగు") "సాధారణ రోజు" else "Regular Day"
+                isOvulation -> Translations.t("cal_status_ovulation", lang)
+                isFertile -> Translations.t("cal_status_fertile", lang)
+                else -> Translations.t("cal_status_regular", lang)
             }
 
             val statusColor = when {
@@ -615,11 +612,11 @@ fun CalendarScreen(
             }
 
             val statusDescription = when {
-                isPeriod -> if (lang == "हिंदी") "मासिक धर्म चरण। पर्याप्त विश्राम और गर्म पानी पिएं।" else if (lang == "తెలుగు") "పీరియడ్ సమయం. తగినంత విశ్రాంతి తీసుకోండి." else "Expected menstrual phase. Rest and hydrate well."
-                isPrepare -> if (lang == "हिंदी") "कल मासिक धर्म होने की उम्मीद है। अपना पैड स्टॉक जांचें और एक आसान दिन की योजना बनाएं।" else if (lang == "తెలుగు") "మీ పీరియడ్ రేపు రావచ్చు. మీ ప్యాడ్ స్టాక్ సరిచూసుకోండి మరియు తేలికపాటి రోజును ప్లాన్ చేయండి." else "Period expected tomorrow. Check your pad stock and plan a gentle day."
-                isOvulation -> if (lang == "हिंदी") "अंडा जारी होने का चरम! गर्भधारण की संभावना सबसे अधिक।" else if (lang == "తెలుగు") "అండవిడుదల సమయం! గర్భం దాల్చడానికి ఎక్కువ అవకాశాలు ఉన్నాయి." else "Egg release peak! Conception chances are very high."
-                isFertile -> if (lang == "हिंदी") "गर्भधारण के लिए अनुकूल समय। स्वस्थ रहें।" else if (lang == "తెలుగు") "గర్భం దాల్చడానికి అనుకూల సమయం. ఆరోగ్యం పట్ల శ్రద్ధ వహించండి." else "Favorable time for conception. General wellness."
-                else -> if (lang == "हिंदी") "गर्भधारण की कम संभावना। सामान्य चक्र दिवस।" else if (lang == "తెలుగు") "గర్భం దాల్చడానికి तక్కువ అవకాశాలు ఉన్నాయి. సాధారణ చక్రం రోజు." else "Low chances of conception. Normal cycle day."
+                isPeriod -> Translations.t("cal_desc_period", lang)
+                isPrepare -> Translations.t("cal_desc_prepare", lang)
+                isOvulation -> Translations.t("cal_desc_ovulation", lang)
+                isFertile -> Translations.t("cal_desc_fertile", lang)
+                else -> Translations.t("cal_desc_regular", lang)
             }
 
             val log = storageHelper.getLog(date.toString())
@@ -776,19 +773,7 @@ fun CalendarScreen(
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 log.symptoms.forEach { symptom ->
-                                    val translatedSymptom = when (symptom.lowercase().trim()) {
-                                        "cramps" -> Translations.t("sym_cramps", lang)
-                                        "headache" -> Translations.t("sym_headache", lang)
-                                        "bloating" -> Translations.t("sym_bloating", lang)
-                                        "acne" -> Translations.t("sym_acne", lang)
-                                        "fatigue" -> Translations.t("sym_fatigue", lang)
-                                        "mood swings" -> Translations.t("sym_mood_swings", lang)
-                                        "backache" -> Translations.t("sym_backache", lang)
-                                        "breast tenderness" -> Translations.t("sym_breast_tenderness", lang)
-                                        "cravings" -> Translations.t("sym_cravings", lang)
-                                        "nausea" -> Translations.t("sym_nausea", lang)
-                                        else -> symptom
-                                    }
+                                    val translatedSymptom = translateCycleSymptomName(symptom, lang)
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(12.dp))
@@ -819,7 +804,7 @@ fun CalendarScreen(
                         }
                     } else {
                         Text(
-                            text = if (lang == "हिंदी") "इस दिन के लिए कोई रिकॉर्ड नहीं है।" else if (lang == "తెలుగు") "ఈ రోజు కోసం లాగ్స్ లేవు." else "No log for this day.",
+                            text = Translations.t("cal_no_log_for_day", lang),
                             fontSize = 13.sp,
                             color = colors.textSecondary,
                             fontWeight = FontWeight.Medium,
@@ -1150,10 +1135,11 @@ private fun translateCycleSymptomName(symptom: String, lang: String): String = w
     "acne" -> Translations.t("sym_acne", lang)
     "fatigue" -> Translations.t("sym_fatigue", lang)
     "mood swings" -> Translations.t("sym_mood_swings", lang)
-    "backache" -> Translations.t("sym_backache", lang)
+    "backache", "back pain" -> Translations.t("sym_backache", lang)
     "breast tenderness" -> Translations.t("sym_breast_tenderness", lang)
     "cravings" -> Translations.t("sym_cravings", lang)
     "nausea" -> Translations.t("sym_nausea", lang)
+    "insomnia" -> Translations.t("sym_insomnia", lang)
     "heavy bleeding" -> Translations.t("sym_heavy_bleeding", lang)
     "severe cramps" -> Translations.t("sym_severe_cramps", lang)
     "severe pain" -> Translations.t("sym_severe_pain", lang)

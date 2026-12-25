@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.util.Log
+import com.example.constants.Translations
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -26,26 +27,31 @@ object NotificationHelper {
     const val ID_DAY_BEFORE_MORNING = 1005
     const val ID_DAY_BEFORE_EVENING = 1006
 
-    fun createNotificationChannel(context: Context) {
+    fun createNotificationChannel(
+        context: Context,
+        language: String = StorageHelper(context).appLanguage
+    ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             val importance = NotificationManager.IMPORTANCE_DEFAULT
+            val channelName = Translations.t("notif_channel_name", language)
 
-            val channel = NotificationChannel(CHANNEL_ID, CHANNEL_NAME, importance).apply {
-                description = "VelvetCycle notifications for period, ovulation, and daily logs."
+            val channel = NotificationChannel(CHANNEL_ID, channelName, importance).apply {
+                description = Translations.t("notif_channel_desc", language)
             }
             notificationManager.createNotificationChannel(channel)
 
             // Default channel for Expo / system compatibility
-            val defaultChannel = NotificationChannel(DEFAULT_CHANNEL_ID, CHANNEL_NAME, importance).apply {
-                description = "VelvetCycle default notification channel."
+            val defaultChannel = NotificationChannel(DEFAULT_CHANNEL_ID, channelName, importance).apply {
+                description = Translations.t("notif_default_channel_desc", language)
             }
             notificationManager.createNotificationChannel(defaultChannel)
         }
     }
 
     fun scheduleAllNotifications(context: Context, storageHelper: StorageHelper) {
-        createNotificationChannel(context)
+        val lang = storageHelper.appLanguage
+        createNotificationChannel(context, lang)
         
         // Log current permission status
         val permissionStatus = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -84,14 +90,18 @@ object NotificationHelper {
             
             Log.d(TAG, "Calculated period reminder date: $reminderDate at $hour:$minute (Trigger Time: $triggerTime ms)")
             
-            val dayText = if (daysBefore == 1) "tomorrow" else "in $daysBefore days"
+            val periodBody = if (daysBefore == 1) {
+                Translations.t("notif_period_tomorrow", lang)
+            } else {
+                Translations.t("notif_period_in_x_days", lang, daysBefore)
+            }
             
             scheduleAlarm(
                 context = context,
                 id = ID_PERIOD_REMINDER,
                 triggerTimeMs = triggerTime,
-                title = "Period Reminder",
-                body = "Your period is expected $dayText. Make sure you're prepared."
+                title = Translations.t("notif_period_title", lang),
+                body = periodBody
             )
         } else {
             Log.d(TAG, "Period reminder is disabled. Cancelling alarm.")
@@ -116,8 +126,8 @@ object NotificationHelper {
                 context = context,
                 id = ID_OVULATION_ALERT,
                 triggerTimeMs = triggerTime,
-                title = "Ovulation day 🌿",
-                body = "Today is your ovulation day. You are at peak fertility and energy."
+                title = Translations.t("notif_ovulation_title", lang),
+                body = Translations.t("notif_ovulation_body", lang)
             )
         } else {
             Log.d(TAG, "Ovulation alert is disabled. Cancelling alarm.")
@@ -142,8 +152,8 @@ object NotificationHelper {
                 id = ID_DAILY_LOG,
                 triggerTimeMs = triggerTime,
                 intervalMs = AlarmManager.INTERVAL_DAY,
-                title = "How are you feeling today? 💕",
-                body = "Take 30 seconds to log your day in VelvetCycle."
+                title = Translations.t("notif_daily_title", lang),
+                body = Translations.t("notif_daily_body", lang)
             )
         } else {
             Log.d(TAG, "Daily log reminder is disabled. Cancelling alarm.")
@@ -168,8 +178,8 @@ object NotificationHelper {
                 context = context,
                 id = ID_PAD_REMINDER,
                 triggerTimeMs = triggerTime,
-                title = "Stock up on pads 🛍️",
-                body = "Your period is in 2 days. Make sure you have pads ready."
+                title = Translations.t("notif_pad_title", lang),
+                body = Translations.t("notif_pad_body", lang)
             )
         } else {
             Log.d(TAG, "Pad reminder is disabled. Cancelling alarm.")
@@ -190,8 +200,8 @@ object NotificationHelper {
             context = context,
             id = ID_DAY_BEFORE_MORNING,
             triggerTimeMs = morningTriggerTime,
-            title = "Period starts tomorrow 🌸",
-            body = "Your period is expected tomorrow. Check your pad stock and plan a gentle day.",
+            title = Translations.t("notif_day_before_morning_title", lang),
+            body = Translations.t("notif_day_before_morning_body", lang),
             channelId = DEFAULT_CHANNEL_ID
         )
 
@@ -207,8 +217,8 @@ object NotificationHelper {
             context = context,
             id = ID_DAY_BEFORE_EVENING,
             triggerTimeMs = eveningTriggerTime,
-            title = "Gentle reminder 🌙",
-            body = "Period tomorrow. Warm bath, ginger tea, early sleep. You have got this. 💕",
+            title = Translations.t("notif_day_before_evening_title", lang),
+            body = Translations.t("notif_day_before_evening_body", lang),
             channelId = DEFAULT_CHANNEL_ID
         )
         
@@ -333,13 +343,14 @@ object NotificationHelper {
     fun scheduleTestNotificationIfNeeded(context: Context, storageHelper: StorageHelper) {
         if (!storageHelper.notificationTestSent) {
             storageHelper.notificationTestSent = true
+            val lang = storageHelper.appLanguage
             val triggerTimeMs = System.currentTimeMillis() + 10_000L
             scheduleAlarm(
                 context = context,
                 id = 9999,
                 triggerTimeMs = triggerTimeMs,
-                title = "VelvetCycle notifications are working! 💕",
-                body = "You will now get period reminders, ovulation alerts, and pad reminders."
+                title = Translations.t("notif_test_title", lang),
+                body = Translations.t("notif_test_body", lang)
             )
             Log.d(TAG, "Scheduled test notification 10 seconds from now.")
         }

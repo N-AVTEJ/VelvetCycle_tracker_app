@@ -272,7 +272,7 @@ fun SettingsScreen(
                 confirmButton = {
                     if (backupProgress >= 1f) {
                         TextButton(onClick = { showBackupDialog = false }) {
-                            Text(text = "OK", color = colors.pinkAccent, fontWeight = FontWeight.Bold)
+                            Text(text = Translations.t("btn_ok", lang), color = colors.pinkAccent, fontWeight = FontWeight.Bold)
                         }
                     }
                 },
@@ -303,7 +303,7 @@ fun SettingsScreen(
                 confirmButton = {
                     if (restoreProgress >= 1f) {
                         TextButton(onClick = { showRestoreDialog = false }) {
-                            Text(text = "OK", color = colors.pinkAccent, fontWeight = FontWeight.Bold)
+                            Text(text = Translations.t("btn_ok", lang), color = colors.pinkAccent, fontWeight = FontWeight.Bold)
                         }
                     }
                 },
@@ -317,14 +317,14 @@ fun SettingsScreen(
                 onDismissRequest = { showBiometricUnavailableAlert = false },
                 title = {
                     Text(
-                        text = if (lang == "हिंदी") "बायोमेट्रिक प्रमाणीकरण" else "Biometric Authentication",
+                        text = Translations.t("settings_bio_auth_title", lang),
                         fontWeight = FontWeight.Bold,
                         color = colors.textPrimary
                     )
                 },
                 text = {
                     Text(
-                        text = if (lang == "हिंदी") "इस डिवाइस पर बायोमेट्रिक उपलब्ध नहीं है" else "Biometric not available on this device",
+                        text = Translations.t("settings_bio_unavailable", lang),
                         color = colors.textPrimary,
                         fontSize = 14.sp
                     )
@@ -334,7 +334,7 @@ fun SettingsScreen(
                         onClick = { showBiometricUnavailableAlert = false },
                         modifier = Modifier.testTag("biometric_unavailable_ok_button")
                     ) {
-                        Text(text = "OK", color = colors.pinkAccent, fontWeight = FontWeight.Bold)
+                        Text(text = Translations.t("btn_ok", lang), color = colors.pinkAccent, fontWeight = FontWeight.Bold)
                     }
                 },
                 containerColor = colors.cardBackground
@@ -353,7 +353,7 @@ fun SettingsScreen(
         ) {
             // Header
             Text(
-                text = if (lang == "हिंदी") "सेटिंग्स" else if (lang == "తెలుగు") "సెట్టింగ్స్" else "Settings",
+                text = Translations.t("settings_header", lang),
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = colors.textPrimary,
@@ -441,7 +441,7 @@ fun SettingsScreen(
                                 )
                             } else {
                                 Text(
-                                    text = displayName.ifEmpty { "User" },
+                                    text = displayName.ifEmpty { Translations.t("settings_user_fallback", lang) },
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = colors.textPrimary,
@@ -454,7 +454,7 @@ fun SettingsScreen(
                             onClick = {
                                 if (isEditingName) {
                                     storageHelper.userName = displayName.trim()
-                                    Toast.makeText(context, if (lang == "हिंदी") "नाम अपडेट किया गया!" else if (lang == "తెలుగు") "పేరు మార్చబడింది!" else "Name updated!", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, Translations.t("settings_name_updated", lang), Toast.LENGTH_SHORT).show()
                                 }
                                 isEditingName = !isEditingName
                             },
@@ -514,7 +514,7 @@ fun SettingsScreen(
                             modifier = Modifier.padding(end = 8.dp)
                         )
                         Text(
-                            text = if (storageHelper.isPremiumUser) "Manage Premium Subscription 🌸" else "Get VelvetCycle Premium 🌸",
+                            text = if (storageHelper.isPremiumUser) Translations.t("settings_manage_premium", lang) else Translations.t("settings_get_premium", lang),
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp
@@ -533,14 +533,14 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Notification Permission",
+                            text = Translations.t("settings_notif_perm", lang),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Medium,
                             color = colors.textPrimary
                         )
                         
                         Text(
-                            text = if (hasNotificationPermission) "Granted" else "Denied",
+                            text = if (hasNotificationPermission) Translations.t("settings_perm_granted", lang) else Translations.t("settings_perm_denied", lang),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (hasNotificationPermission) Color(0xFF4CAF50) else Color(0xFFF44336)
@@ -580,12 +580,16 @@ fun SettingsScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Remind me",
+                                    text = Translations.t("settings_remind_me", lang),
                                     fontSize = 13.sp,
                                     color = colors.textPrimary
                                 )
                                 Text(
-                                    text = if (periodReminderDaysBefore == 1) "1 day before" else "$periodReminderDaysBefore days before",
+                                    text = if (periodReminderDaysBefore == 1) {
+                                        Translations.t("settings_days_before_1", lang)
+                                    } else {
+                                        Translations.t("settings_days_before_n", lang, periodReminderDaysBefore)
+                                    },
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = colors.pinkAccent
@@ -744,7 +748,7 @@ fun SettingsScreen(
                                         super.onAuthenticationSucceeded(result)
                                         biometricEnabled = true
                                         storageHelper.biometricEnabled = true
-                                        Toast.makeText(context, if (lang == "हिंदी") "बायोमेट्रिक सक्षम!" else "Biometric enabled!", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, Translations.t("settings_bio_enabled", lang), Toast.LENGTH_SHORT).show()
                                     }
 
                                     override fun onAuthenticationFailed() {
@@ -753,9 +757,9 @@ fun SettingsScreen(
                                 }
                             )
 
-                            val promptTitle = "Unlock VelvetCycle"
-                            val promptSubtitle = "Authenticate to confirm biometric support"
-                            val promptNegative = "Cancel"
+                            val promptTitle = Translations.t("settings_bio_prompt_title", lang)
+                            val promptSubtitle = Translations.t("settings_bio_prompt_sub", lang)
+                            val promptNegative = Translations.t("share_cancel_btn", lang)
 
                             val promptInfo = BiometricPrompt.PromptInfo.Builder()
                                 .setTitle(promptTitle)
@@ -773,7 +777,7 @@ fun SettingsScreen(
                 } else {
                     biometricEnabled = false
                     storageHelper.biometricEnabled = false
-                    Toast.makeText(context, if (lang == "हिंदी") "बायोमेट्रिक अक्षम" else "Biometric disabled", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, Translations.t("settings_bio_disabled", lang), Toast.LENGTH_SHORT).show()
                 }
             }
 
@@ -793,7 +797,7 @@ fun SettingsScreen(
                         ) {
                             Text(text = "⚠️", fontSize = 24.sp, modifier = Modifier.testTag("privacy_unprotected_warning_icon"))
                             Text(
-                                text = if (lang == "हिंदी") "आपका ऐप वर्तमान में असुरक्षित है। अपने चक्र डेटा को सुरक्षित करने के लिए एक पिन सेट करें।" else if (lang == "తెలుగు") "మీ యాప్ ప్రస్తుతం అసురక్షితంగా ఉంది. మీ సైకిల్ డేటాను రక్షించడానికి పిన్‌ని సెట్ చేయండి." else "Your app is currently unprotected. Set a PIN to secure your intimate cycle data.",
+                                text = Translations.t("settings_unprotected_warn", lang),
                                 color = Color(0xFF856404),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
@@ -834,14 +838,14 @@ fun SettingsScreen(
                             Text(text = "🛡️", fontSize = 24.sp, modifier = Modifier.testTag("privacy_protected_icon"))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = if (lang == "हिंदी") "ऐप लॉक सक्रिय है" else if (lang == "తెలుగు") "యాప్ లాక్ సక్రియంగా ఉంది" else "App lock is active",
+                                    text = Translations.t("settings_lock_active_title", lang),
                                     color = colors.pinkAccent,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.testTag("privacy_protected_title")
                                 )
                                 Text(
-                                    text = if (lang == "हिंदी") "आपका व्यक्तिगत डेटा सुरक्षित है" else if (lang == "తెలుగు") "మీ వ్యక్తిగత డేటా సురక్షితంగా ఉంది" else "Intimate cycle data is secured",
+                                    text = Translations.t("settings_lock_active_sub", lang),
                                     color = colors.textSecondary,
                                     fontSize = 11.sp,
                                     modifier = Modifier.testTag("privacy_protected_subtitle")
@@ -863,7 +867,7 @@ fun SettingsScreen(
                                     .testTag("change_pin_button")
                             ) {
                                 Text(
-                                    text = if (lang == "हिंदी") "पिन बदलें" else if (lang == "తెలుగు") "పిన్ మార్చండి" else "Change PIN",
+                                    text = Translations.t("settings_btn_change_pin", lang),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
@@ -880,7 +884,7 @@ fun SettingsScreen(
                                     .testTag("remove_pin_button")
                             ) {
                                 Text(
-                                    text = if (lang == "हिंदी") "पिन हटाएं" else if (lang == "తెలుగు") "పిన్ తొలగించండి" else "Remove PIN",
+                                    text = Translations.t("btn_remove_pin", lang),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onErrorContainer
@@ -909,14 +913,14 @@ fun SettingsScreen(
                                 )
                                 Column {
                                     Text(
-                                        text = if (lang == "हिंदी") "बायोमेट्रिक अनलॉक" else if (lang == "తెలుగు") "బయోమెట్రిక్ అన్‌లాక్" else "Biometric unlock",
+                                        text = Translations.t("settings_bio_unlock_title", lang),
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = colors.textPrimary,
                                         modifier = Modifier.testTag("settings_biometric_title")
                                     )
                                     Text(
-                                        text = if (lang == "हिंदी") "अनलॉक करने के लिए उंगली या चेहरे का उपयोग करें" else if (lang == "తెలుగు") "అన్‌లాక్ చేయడానికి వేలిముద్ర లేదా ఫేస్ లాక్ ఉపయోగించండి" else "Use fingerprint or face to unlock",
+                                        text = Translations.t("settings_bio_unlock_sub", lang),
                                         fontSize = 11.sp,
                                         color = colors.textSecondary,
                                         modifier = Modifier.testTag("settings_biometric_subtitle")
@@ -959,14 +963,14 @@ fun SettingsScreen(
                                 )
                                 Column {
                                     Text(
-                                        text = if (lang == "हिंदी") "कैलकुलेटर के रूप में छुपाएं" else if (lang == "తెలుగు") "కాలిక్యులేటర్‌గా దాచండి" else "Disguise app as calculator",
+                                        text = Translations.t("settings_disguise_title", lang),
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = colors.textPrimary,
                                         modifier = Modifier.testTag("settings_disguise_title")
                                     )
                                     Text(
-                                        text = if (lang == "हिंदी") "अनलॉक स्क्रीन को एक कैलकुलेटर के रूप में छुपाएं" else if (lang == "తెలుగు") "లాక్ స్క్రీన్‌ను సాధారణ కాలిక్యులేటర్ లాగా చూపించు" else "Show a working calculator instead of PIN screen",
+                                        text = Translations.t("settings_disguise_sub", lang),
                                         fontSize = 11.sp,
                                         color = colors.textSecondary,
                                         modifier = Modifier.testTag("settings_disguise_subtitle")
@@ -1088,7 +1092,7 @@ fun SettingsScreen(
             }
 
             // --- SECTION 6: DISPLAY / THEME ---
-            SettingsSectionCard(title = if (lang == "हिंदी") "थीम" else if (lang == "తెలుగు") "థీమ్" else "Display") {
+            SettingsSectionCard(title = Translations.t("settings_section_display", lang)) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1097,13 +1101,13 @@ fun SettingsScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (lang == "हिंदी") "डार्क मोड" else if (lang == "తెలుగు") "డార్క్ మోడ్" else "Dark Mode",
+                                text = Translations.t("settings_dark_mode", lang),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.textPrimary
                             )
                             Text(
-                                text = if (lang == "हिंदी") "आरामदायक रात के दृश्य के लिए" else if (lang == "తెలుగు") "రాత్రి వేళల్లో చదువుకోవడానికి అనుకూలమైనది" else "Enable dark mode for night viewing",
+                                text = Translations.t("settings_dark_mode_sub", lang),
                                 fontSize = 11.sp,
                                 color = colors.textSecondary
                             )
@@ -1173,17 +1177,17 @@ fun SettingsScreen(
                             scope.launch {
                                 showBackupDialog = true
                                 backupProgress = 0f
-                                backupStatusText = if (lang == "हिंदी") "गूगल ड्राइव से जुड़ रहा है..." else "Connecting to Google Drive..."
+                                backupStatusText = Translations.t("settings_backup_step1", lang)
                                 delay(800)
                                 backupProgress = 0.3f
-                                backupStatusText = if (lang == "हिंदी") "डेटा पैकेज तैयार हो रहा है..." else "Preparing local cycle backup package..."
+                                backupStatusText = Translations.t("settings_backup_step2", lang)
                                 delay(1000)
                                 backupProgress = 0.7f
-                                backupStatusText = if (lang == "हिंदी") "VelvetCycle_backup.json अपलोड हो रहा है..." else "Uploading VelvetCycle_backup.json..."
+                                backupStatusText = Translations.t("settings_backup_step3", lang)
                                 delay(800)
                                 backupProgress = 1f
-                                backupStatusText = if (lang == "हिंदी") "गूगल ड्राइव बैकअप सफल!" else "Google Drive backup successful!"
-                                Toast.makeText(context, if (lang == "हिंदी") "बैकअप सफल!" else "Backup successful!", Toast.LENGTH_SHORT).show()
+                                backupStatusText = Translations.t("settings_backup_step4", lang)
+                                Toast.makeText(context, Translations.t("settings_backup_toast", lang), Toast.LENGTH_SHORT).show()
                             }
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = colors.pinkAccent.copy(alpha = 0.08f)),
@@ -1203,17 +1207,17 @@ fun SettingsScreen(
                             scope.launch {
                                 showRestoreDialog = true
                                 restoreProgress = 0f
-                                restoreStatusText = if (lang == "हिंदी") "गूगल ड्राइव पर बैकअप खोज रहा है..." else "Scanning Google Drive for backup..."
+                                restoreStatusText = Translations.t("settings_restore_step1", lang)
                                 delay(1000)
                                 restoreProgress = 0.4f
-                                restoreStatusText = if (lang == "हिंदी") "VelvetCycle_backup.json डाउनलोड हो रहा है..." else "Downloading VelvetCycle_backup.json..."
+                                restoreStatusText = Translations.t("settings_restore_step2", lang)
                                 delay(1000)
                                 restoreProgress = 0.8f
-                                restoreStatusText = if (lang == "हिंदी") "डेटा स्थानीय रूप से पुनर्स्थापित हो रहा है..." else "Restoring logs locally..."
+                                restoreStatusText = Translations.t("settings_restore_step3", lang)
                                 delay(600)
                                 restoreProgress = 1f
-                                restoreStatusText = if (lang == "हिंदी") "सफलतापूर्वक 14 दिनों के आंकड़े और 1 पुराना चक्र बहाल किया गया!" else "Successfully restored 14 symptoms logs and 1 previous cycle!"
-                                Toast.makeText(context, if (lang == "हिंदी") "रीस्टोर सफल!" else "Restore complete!", Toast.LENGTH_SHORT).show()
+                                restoreStatusText = Translations.t("settings_restore_step4", lang)
+                                Toast.makeText(context, Translations.t("settings_restore_toast", lang), Toast.LENGTH_SHORT).show()
                             }
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = colors.pinkAccent.copy(alpha = 0.08f)),
@@ -1250,14 +1254,14 @@ fun SettingsScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "VelvetCycle v1.0.0",
+                        text = Translations.t("settings_about_version", lang),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = colors.textPrimary
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Your private, secure, offline cycle companion",
+                        text = Translations.t("settings_about_tagline", lang),
                         fontSize = 11.sp,
                         color = colors.textSecondary,
                         textAlign = TextAlign.Center
@@ -1286,14 +1290,14 @@ fun SettingsScreen(
             onDismissRequest = { showDeleteConfirmDialog = false },
             title = {
                 Text(
-                    text = if (lang == "हिंदी") "क्या आप निश्चित हैं?" else if (lang == "తెలుగు") "ఖచ్చితంగా ఉన్నారా?" else "Are you absolutely sure?",
+                    text = Translations.t("settings_delete_title", lang),
                     fontWeight = FontWeight.Bold,
                     color = colors.textPrimary
                 )
             },
             text = {
                 Text(
-                    text = if (lang == "हिंदी") "यह आपके सभी पीरियड लॉग, पासवर्ड पिन और चक्र इतिहास को स्थायी रूप से हटा देगा। इसे पूर्ववत नहीं किया जा सकता है।" else if (lang == "తెలుగు") "ఇది మీ పీరియడ్ లాగ్‌లు, పిన్ పాస్‌వర్డ్‌లు మరియు సైకిల్ హిస్టరీ మొత్తాన్ని శాశ్వతంగా తొలగిస్తుంది. దీనిని తిరిగి పొందలేరు." else "This will permanently wipe all your period logs, PIN passwords, and cycle histories. This action cannot be undone.",
+                    text = Translations.t("settings_delete_body", lang),
                     color = colors.textPrimary,
                     fontSize = 14.sp
                 )
@@ -1303,12 +1307,12 @@ fun SettingsScreen(
                     onClick = {
                         com.example.utils.WipeData.wipeAllData(context, storageHelper)
                         showDeleteConfirmDialog = false
-                        Toast.makeText(context, "All data deleted! Restarting.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, Translations.t("settings_delete_toast", lang), Toast.LENGTH_LONG).show()
                         onNavigateToOnboarding()
                     }
                 ) {
                     Text(
-                        text = if (lang == "हिंदी") "हां, हटाएं" else if (lang == "తెలుగు") "అవును, తొలగించు" else "Yes, Clear Everything",
+                        text = Translations.t("settings_delete_confirm", lang),
                         color = MaterialTheme.colorScheme.error,
                         fontWeight = FontWeight.Bold
                     )
@@ -1317,7 +1321,7 @@ fun SettingsScreen(
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirmDialog = false }) {
                     Text(
-                        text = if (lang == "हिंदी") "रद्द करें" else if (lang == "తెలుగు") "రద్దు చేయి" else "Cancel",
+                        text = Translations.t("share_cancel_btn", lang),
                         color = colors.textSecondary
                     )
                 }
@@ -1332,14 +1336,14 @@ fun SettingsScreen(
             onDismissRequest = { showRemovePinConfirm = false },
             title = {
                 Text(
-                    text = if (lang == "हिंदी") "पिन लॉक हटाएं?" else if (lang == "తెలుగు") "పిన్ లాక్ తొలగించాలా?" else "Disable App Lock?",
+                    text = Translations.t("settings_remove_pin_title", lang),
                     fontWeight = FontWeight.Bold,
                     color = colors.textPrimary
                 )
             },
             text = {
                 Text(
-                    text = if (lang == "हिंदी") "क्या आप वाकई ऐप लॉक हटाना चाहते हैं? इसके बिना आपका संवेदनशील चक्र डेटा कोई भी देख सकता है।" else if (lang == "తెలుగు") "మీరు నిజంగా యాప్ లాక్‌ని నిలిపివేయాలనుకుంటున్నారా? ఇది లేకపోతే ఎవరైనా మీ వ్యక్తిగत సైకిల్ వివరాలను చూడగలరు." else "Are you sure you want to disable PIN protection? Anyone with physical access to your device will be able to read your private cycle logs.",
+                    text = Translations.t("settings_remove_pin_body", lang),
                     color = colors.textPrimary,
                     fontSize = 14.sp
                 )
@@ -1352,11 +1356,11 @@ fun SettingsScreen(
                         biometricEnabled = false
                         isPinSet = false
                         showRemovePinConfirm = false
-                        Toast.makeText(context, if (lang == "हिंदी") "पिन सुरक्षा हटा दी गई" else if (lang == "తెలుగు") "పిన్ రక్షణ నిలిపివేయబడింది" else "PIN protection disabled", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, Translations.t("settings_remove_pin_toast", lang), Toast.LENGTH_SHORT).show()
                     }
                 ) {
                     Text(
-                        text = if (lang == "हिंदी") "हां, हटाएं" else if (lang == "తెలుగు") "అవును, తొలగించు" else "Yes, Disable",
+                        text = Translations.t("settings_remove_pin_confirm", lang),
                         color = MaterialTheme.colorScheme.error,
                         fontWeight = FontWeight.Bold
                     )
@@ -1365,7 +1369,7 @@ fun SettingsScreen(
             dismissButton = {
                 TextButton(onClick = { showRemovePinConfirm = false }) {
                     Text(
-                        text = if (lang == "हिंदी") "रद्द करें" else if (lang == "తెలుగు") "రద్దు చేయి" else "Cancel",
+                        text = Translations.t("share_cancel_btn", lang),
                         color = colors.textSecondary
                     )
                 }

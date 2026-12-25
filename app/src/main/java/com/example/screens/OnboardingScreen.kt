@@ -118,13 +118,13 @@ fun OnboardingScreen(
     // Localized Strings
     val backButtonLabel = Translations.t("btn_back", lang)
     val nextButtonLabel = Translations.t("btn_next", lang)
-    val finishButtonLabel = if (lang == "हिंदी") "समाप्त" else if (lang == "తెలుగు") "ముగించు" else "Finish"
+    val finishButtonLabel = Translations.t("btn_finish", lang)
 
     val step1Title = Translations.t("onboarding_q1", lang)
-    val step1Placeholder = if (lang == "हिंदी") "अपना नाम दर्ज करें" else if (lang == "తెలుగు") "మీ పేరు నమోదు చేయండి" else "Enter your name"
+    val step1Placeholder = Translations.t("onboarding_name_placeholder", lang)
 
     val step2Title = Translations.t("onboarding_q2", lang)
-    val step2Subtitle = if (lang == "हिंदी") "पिछले मासिक धर्म का पहला दिन" else if (lang == "తెలుగు") "చివరి పీరియడ్ మొదటి రోజు" else "First day of last period"
+    val step2Subtitle = Translations.t("onboarding_last_period_sub", lang)
 
     val step3Title = Translations.t("onboarding_q3", lang)
     val step4Title = Translations.t("onboarding_q4", lang)
@@ -466,7 +466,7 @@ fun OnboardingScreen(
                                         }
                                         Icon(
                                             imageVector = Icons.Default.CalendarMonth,
-                                            contentDescription = "Pick date",
+                                            contentDescription = Translations.t("onboarding_pick_date_desc", lang),
                                             tint = colors.pinkAccent,
                                             modifier = Modifier.size(28.dp)
                                         )
@@ -507,7 +507,7 @@ fun OnboardingScreen(
                                                     shape = CircleShape
                                                 )
                                                 .semantics {
-                                                    stateDescription = if (isSelected) "Selected" else "Not selected"
+                                                    stateDescription = Translations.t(if (isSelected) "comfort_selected_state" else "comfort_not_selected_state", lang)
                                                 }
                                                 .clickable { periodDuration = num }
                                         ) {
@@ -557,7 +557,7 @@ fun OnboardingScreen(
                                                     shape = CircleShape
                                                 )
                                                 .semantics {
-                                                    stateDescription = if (isSelected) "Selected" else "Not selected"
+                                                    stateDescription = Translations.t(if (isSelected) "comfort_selected_state" else "comfort_not_selected_state", lang)
                                                 }
                                                 .clickable { cycleLength = num }
                                         ) {

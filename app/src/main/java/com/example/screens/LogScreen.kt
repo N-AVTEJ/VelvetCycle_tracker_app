@@ -573,7 +573,7 @@ fun LogScreen(storageHelper: StorageHelper) {
                     .padding(16.dp)
             ) {
                 Text(
-                    text = Translations.t("how_feeling", lang),
+                    text = Translations.t("how_are_you_feeling", lang),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     color = colors.textPrimary,
@@ -732,7 +732,7 @@ fun LogScreen(storageHelper: StorageHelper) {
                             "mood swings" -> Translations.t("sym_mood_swings", lang)
                             "back pain" -> Translations.t("sym_backache", lang)
                             "breast tenderness" -> Translations.t("sym_breast_tenderness", lang)
-                            "insomnia" -> if (lang == "हिंदी") "अनिद्रा" else if (lang == "తెలుగు") "నిద్రలేమి" else "Insomnia"
+                            "insomnia" -> Translations.t("sym_insomnia", lang)
                             "nausea" -> Translations.t("sym_nausea", lang)
                             "heavy bleeding" -> Translations.t("sym_heavy_bleeding", lang)
                             "severe cramps" -> Translations.t("sym_severe_cramps", lang)
@@ -794,7 +794,7 @@ fun LogScreen(storageHelper: StorageHelper) {
                     modifier = Modifier.padding(bottom = 12.dp)
                 )
 
-                val notesPlaceholder = if (lang == "हिंदी") "आप आज कैसा महसूस कर रहे हैं? कुछ लिखने के लिए..." else if (lang == "తెలుగు") "ఈ రోజు మీ అనుభూతి ఎలా ఉంది? ఏదైనా రాయండి..." else "How are you feeling today? Anything to note..."
+                val notesPlaceholder = Translations.t("notes_placeholder", lang)
 
                 OutlinedTextField(
                     value = notesText,
@@ -840,7 +840,7 @@ fun LogScreen(storageHelper: StorageHelper) {
                 heardTranscript = null
                 detectedSummary = null
                 voiceErrorMessage = null
-                Toast.makeText(context, if (lang == "हिंदी") "रिकॉर्ड सहेजा गया!" else if (lang == "తెలుగు") "లాగ్ సేవ్ చేయబడింది!" else "Log saved!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, Translations.t("log_saved", lang), Toast.LENGTH_SHORT).show()
             },
             colors = ButtonDefaults.buttonColors(containerColor = colors.pinkAccent),
             shape = RoundedCornerShape(12.dp),

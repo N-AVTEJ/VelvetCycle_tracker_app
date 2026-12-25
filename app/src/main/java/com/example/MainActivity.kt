@@ -48,6 +48,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.components.PrivacyOverlay
+import com.example.constants.Translations
 import com.example.screens.CalendarScreen
 import com.example.utils.AppLock
 import com.example.screens.HomeScreen
@@ -212,15 +213,8 @@ fun MainAppLayout(
         }
     }
 
-    val translateLabel = { route: String, default: String ->
-        when (route) {
-            "home" -> if (currentLanguage == "हिंदी") "होम" else if (currentLanguage == "తెలుగు") "హోమ్" else "Home"
-            "calendar" -> if (currentLanguage == "हिंदी") "कैलेंडर" else if (currentLanguage == "తెలుగు") "క్యాలెండర్" else "Calendar"
-            "log" -> if (currentLanguage == "हिंदी") "लॉग" else if (currentLanguage == "తెలుగు") "లాగ్" else "Log"
-            "insights" -> if (currentLanguage == "हिंदी") "आंकड़े" else if (currentLanguage == "తెలుగు") "అంతర్దృష్తులు" else "Insights"
-            "settings" -> if (currentLanguage == "हिंदी") "सेटिंग्स" else if (currentLanguage == "తెలుగు") "సెట్టింగ్స్" else "Settings"
-            else -> default
-        }
+    val translateLabel = { route: String ->
+        Translations.t("tab_$route", currentLanguage)
     }
 
     Scaffold(
@@ -235,11 +229,11 @@ fun MainAppLayout(
                         .testTag("bottom_navigation_bar")
                 ) {
                     val tabs = listOf(
-                        TabItem("home", translateLabel("home", "Home"), Icons.Filled.Home, Icons.Outlined.Home),
-                        TabItem("calendar", translateLabel("calendar", "Calendar"), Icons.Filled.CalendarMonth, Icons.Outlined.CalendarMonth),
-                        TabItem("log", translateLabel("log", "Log"), Icons.Filled.Edit, Icons.Outlined.Edit),
-                        TabItem("insights", translateLabel("insights", "Insights"), Icons.Filled.BarChart, Icons.Outlined.BarChart),
-                        TabItem("settings", translateLabel("settings", "Settings"), Icons.Filled.Settings, Icons.Outlined.Settings)
+                        TabItem("home", translateLabel("home"), Icons.Filled.Home, Icons.Outlined.Home),
+                        TabItem("calendar", translateLabel("calendar"), Icons.Filled.CalendarMonth, Icons.Outlined.CalendarMonth),
+                        TabItem("log", translateLabel("log"), Icons.Filled.Edit, Icons.Outlined.Edit),
+                        TabItem("insights", translateLabel("insights"), Icons.Filled.BarChart, Icons.Outlined.BarChart),
+                        TabItem("settings", translateLabel("settings"), Icons.Filled.Settings, Icons.Outlined.Settings)
                     )
                     
                     tabs.forEach { tab ->

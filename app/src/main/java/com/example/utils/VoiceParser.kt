@@ -124,7 +124,7 @@ object VoiceParser {
                 "mood swings" -> Translations.t("sym_mood_swings", language)
                 "back pain" -> Translations.t("sym_backache", language)
                 "breast tenderness" -> Translations.t("sym_breast_tenderness", language)
-                "insomnia" -> if (language == "हिंदी") "अनिद्रा" else if (language == "తెలుగు") "నిద్రలేమి" else "Insomnia"
+                "insomnia" -> Translations.t("sym_insomnia", language)
                 "nausea" -> Translations.t("sym_nausea", language)
                 "heavy bleeding" -> Translations.t("sym_heavy_bleeding", language)
                 "severe cramps" -> Translations.t("sym_severe_cramps", language)

@@ -9,6 +9,7 @@ import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import com.example.constants.Translations
 import java.io.File
 import java.io.FileOutputStream
 import java.time.LocalDate
@@ -197,10 +198,10 @@ object PdfExportHelper {
                 putExtra(Intent.EXTRA_STREAM, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            context.startActivity(Intent.createChooser(intent, "Share Report via"))
+            context.startActivity(Intent.createChooser(intent, Translations.t("pdf_share_via", storageHelper.appLanguage)))
             
         } catch (e: Exception) {
-            Toast.makeText(context, "Export failed. Try again.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, Translations.t("pdf_export_failed", storageHelper.appLanguage), Toast.LENGTH_SHORT).show()
         }
     }
 }

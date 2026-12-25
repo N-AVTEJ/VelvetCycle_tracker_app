@@ -248,8 +248,8 @@ fun DayBeforePeriodSpecialView(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    val blinkitLabel = if (lang == "हिंदी") "ब्लिंकिट" else if (lang == "తెలుగు") "బ్లింకిట్" else "Blinkit"
-                    val zeptoLabel = if (lang == "हिंदी") "ज़ेप्टो" else if (lang == "తెలుగు") "జెప్టో" else "Zepto"
+                    val blinkitLabel = Translations.t("store_blinkit", lang)
+                    val zeptoLabel = Translations.t("store_zepto", lang)
 
                     Button(
                         onClick = { StoreLinks.openStore(context, "blinkit") },

@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.LocalAppLanguage
+import com.example.constants.Translations
 import com.example.ui.theme.LocalVelvetColors
 import com.example.utils.NotificationHelper
 import com.example.utils.StorageHelper
@@ -46,65 +47,16 @@ fun PermissionsScreen(
     val context = LocalContext.current
 
     // Localized Strings
-    val screenTitle = when (lang) {
-        "हिंदी" -> "वेलवेटसाइकिल को अपनी बेहतर सहायता करने की अनुमति दें"
-        "తెలుగు" -> "మీకు మరింత మెరుగ్గా సహాయం చేయడానికి వెల్వెట్‌సైకిల్‌ని అనుమతించండి"
-        else -> "Allow VelvetCycle to help you better"
-    }
-
-    val notifTitle = when (lang) {
-        "हिंदी" -> "मासिक धर्म और स्वास्थ्य अनुस्मारक"
-        "తెలుగు" -> "పీరియడ్ & ఆరోగ్య రిమైండర్లు"
-        else -> "Period & health reminders"
-    }
-
-    val notifSubtitle = when (lang) {
-        "हिंदी" -> "अपने मासिक धर्म से पहले, ओव्यूलेशन के दिन और पैड रिमाइंडर्स की सूचनाएं प्राप्त करें"
-        "తెలుగు" -> "మీ పీరియడ్‌కు ముందు, అండవిడుదల రోజున మరియు ప్యాడ్ రిమైండర్‌ల నోటిఫికేషన్‌లను పొందండి"
-        else -> "Get notified before your period, on ovulation day, and pad reminders"
-    }
-
-    val btnAllow = when (lang) {
-        "हिंदी" -> "अनुमति दें"
-        "తెలుగు" -> "అనుమతించు"
-        else -> "Allow"
-    }
-
-    val btnSkip = when (lang) {
-        "हिंदी" -> "छोड़ें"
-        "తెలుగు" -> "వదిలేయి"
-        else -> "Skip"
-    }
-
-    val btnAllowedText = when (lang) {
-        "हिंदी" -> "✓ अनुमति दी गई"
-        "తెలుగు" -> "✓ అనుమతించబడింది"
-        else -> "✓ Allowed"
-    }
-
-    val locTitle = when (lang) {
-        "हिंदी" -> "स्थान (जल्द आ रहा है)"
-        "తెలుగు" -> "స్థానం (త్వరలో రాబోతోంది)"
-        else -> "Location (coming soon)"
-    }
-
-    val locSubtitle = when (lang) {
-        "हिंदी" -> "निकटतम फार्मेसियों को ढूंढें — अगले अपडेट में आ रहा है"
-        "తెలుగు" -> "దగ్గరలోని ఫార్మసీలను కనుగొనండి — తదుపరి అప్‌డేట్‌లో రాబోతోంది"
-        else -> "Find nearby pharmacies — coming in next update"
-    }
-
-    val btnNotAvailable = when (lang) {
-        "हिंदी" -> "अभी उपलब्ध नहीं है"
-        "తెలుగు" -> "ఇంకా అందుబాటులో లేదు"
-        else -> "Not available yet"
-    }
-
-    val btnContinue = when (lang) {
-        "हिंदी" -> "ऐप पर जाएं"
-        "తెలుగు" -> "యాప్‌కి కొనసాగండి"
-        else -> "Continue to app"
-    }
+    val screenTitle = Translations.t("perm_title", lang)
+    val notifTitle = Translations.t("perm_notif_title", lang)
+    val notifSubtitle = Translations.t("perm_notif_sub", lang)
+    val btnAllow = Translations.t("perm_btn_allow", lang)
+    val btnSkip = Translations.t("perm_btn_skip", lang)
+    val btnAllowedText = Translations.t("perm_btn_allowed", lang)
+    val locTitle = Translations.t("perm_loc_title", lang)
+    val locSubtitle = Translations.t("perm_loc_sub", lang)
+    val btnNotAvailable = Translations.t("perm_btn_not_available", lang)
+    val btnContinue = Translations.t("perm_btn_continue", lang)
 
     // Permission state handling
     var hasNotificationPermission by remember {
@@ -138,15 +90,15 @@ fun PermissionsScreen(
                             NotificationHelper.createNotificationChannel(context)
                             NotificationHelper.scheduleAllNotifications(context, storageHelper)
                             NotificationHelper.scheduleTestNotificationIfNeeded(context, storageHelper)
-                            Toast.makeText(context, "Notification permission granted! 💕", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, Translations.t("perm_toast_granted", lang), Toast.LENGTH_SHORT).show()
                         } else {
-                            Toast.makeText(context, "Notifications disabled. You can enable them in Settings.", Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, Translations.t("perm_toast_denied", lang), Toast.LENGTH_LONG).show()
                         }
                         // Auto-navigate to home screen on permission selection
                         onContinueClicked()
                     } catch (e: Exception) {
                         Log.e("PermissionsScreen", "Error in permissionLauncher callback", e)
-                        Toast.makeText(context, "Error setting up notifications: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, Translations.t("perm_toast_error", lang, e.localizedMessage ?: ""), Toast.LENGTH_LONG).show()
                         // Even if scheduling fails, ensure we mark asked as true and navigate
                         storageHelper.permissionsAsked = true
                         onContinueClicked()
@@ -182,7 +134,7 @@ fun PermissionsScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "VelvetCycle",
+                    text = Translations.t("app_name", lang),
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
                     color = colors.pinkAccent,
@@ -236,7 +188,7 @@ fun PermissionsScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Notifications,
-                                    contentDescription = "Notification Icon",
+                                    contentDescription = Translations.t("perm_notif_icon_desc", lang),
                                     tint = colors.pinkAccent,
                                     modifier = Modifier.size(24.dp)
                                 )
@@ -281,7 +233,7 @@ fun PermissionsScreen(
                                     onClick = {
                                         // Mark permissions asked as true synchronously and show Toast
                                         storageHelper.permissionsAsked = true
-                                        Toast.makeText(context, "Notification reminders skipped.", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, Translations.t("perm_toast_skipped", lang), Toast.LENGTH_SHORT).show()
                                         onContinueClicked()
                                     },
                                     border = BorderStroke(1.dp, colors.border),
@@ -316,7 +268,7 @@ fun PermissionsScreen(
                                                 strokeWidth = 2.dp
                                             )
                                             Text(
-                                                text = if (lang == "हिंदी") "अनुरोध कर रहा है..." else if (lang == "తెలుగు") "అభ్యర్థిస్తోంది..." else "Requesting...",
+                                                text = Translations.t("perm_btn_requesting", lang),
                                                 color = colors.textSecondary,
                                                 fontWeight = FontWeight.Medium,
                                                 fontSize = 13.sp
@@ -387,7 +339,7 @@ fun PermissionsScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.LocationOn,
-                                    contentDescription = "Location Icon",
+                                    contentDescription = Translations.t("perm_loc_icon_desc", lang),
                                     tint = colors.textSecondary,
                                     modifier = Modifier.size(24.dp)
                                 )

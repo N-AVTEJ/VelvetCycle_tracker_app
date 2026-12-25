@@ -25,6 +25,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.LocalAppLanguage
+import com.example.constants.Translations
 import com.example.ui.theme.LocalVelvetColors
 
 @Composable
@@ -39,6 +41,7 @@ fun NumberPad(
     showBiometric: Boolean = false,
     modifier: Modifier = Modifier
 ) {
+    val lang = LocalAppLanguage.current
     val handleDigit: (String) -> Unit = onPress ?: onDigitClick ?: {}
     val handleDelete: () -> Unit = onDelete ?: onDeleteClick ?: {}
     val handleBiometric: (() -> Unit)? = onBiometric ?: onBiometricClick
@@ -83,7 +86,7 @@ fun NumberPad(
                     icon = {
                         Icon(
                             imageVector = Icons.Default.Fingerprint,
-                            contentDescription = "Fingerprint",
+                            contentDescription = Translations.t("pin_fingerprint_desc", lang),
                             modifier = Modifier.size(28.dp)
                         )
                     },
@@ -106,7 +109,7 @@ fun NumberPad(
                 icon = {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.Backspace,
-                        contentDescription = "Delete",
+                        contentDescription = Translations.t("pin_delete_desc", lang),
                         modifier = Modifier.size(24.dp)
                     )
                 },

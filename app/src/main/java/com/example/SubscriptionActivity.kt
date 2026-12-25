@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.constants.Translations
 import com.example.ui.theme.LocalVelvetColors
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.theme.VelvetColors
@@ -66,124 +67,132 @@ class SubscriptionActivity : ComponentActivity(), PaymentResultWithDataListener 
         paymentManager = PaymentManager(this)
 
         setContent {
-            MyApplicationTheme {
-                val colors = LocalVelvetColors.current
-                Scaffold(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .testTag("subscription_screen"),
-                    containerColor = colors.background,
-                    topBar = {
-                        TopAppBar(
-                            title = {
-                                Text(
-                                    text = "VelvetCycle Premium",
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = colors.textPrimary
-                                )
-                            },
-                            navigationIcon = {
-                                IconButton(
-                                    onClick = { finish() },
-                                    modifier = Modifier.testTag("btn_back")
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = "Back",
-                                        tint = colors.textPrimary
+            val lang = remember { storageHelper.appLanguage }
+            CompositionLocalProvider(LocalAppLanguage provides lang) {
+                MyApplicationTheme {
+                    val colors = LocalVelvetColors.current
+                    Scaffold(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag("subscription_screen"),
+                        containerColor = colors.background,
+                        topBar = {
+                            TopAppBar(
+                                title = {
+                                    Text(
+                                        text = Translations.t("sub_title", lang),
+                                        fontSize = 18.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = colors.textPrimary
                                     )
-                                }
-                            },
-                            colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = colors.cardBackground
+                                },
+                                navigationIcon = {
+                                    IconButton(
+                                        onClick = { finish() },
+                                        modifier = Modifier.testTag("btn_back")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                            contentDescription = Translations.t("sub_back_desc", lang),
+                                            tint = colors.textPrimary
+                                        )
+                                    }
+                                },
+                                colors = TopAppBarDefaults.topAppBarColors(
+                                    containerColor = colors.cardBackground
+                                )
                             )
-                        )
-                    }
-                ) { innerPadding ->
-                    SubscriptionContent(
-                        modifier = Modifier.padding(innerPadding),
-                        storageHelper = storageHelper,
-                        onSubscribeClicked = { planType, customKey, customPlanId ->
-                            launchCheckout(planType, customKey, customPlanId)
                         }
-                    )
-
-                    // Success Dialog
-                    if (isSuccessDialogVisible) {
-                        AlertDialog(
-                            onDismissRequest = { isSuccessDialogVisible = false },
-                            icon = {
-                                Icon(
-                                    imageVector = Icons.Default.CheckCircle,
-                                    contentDescription = null,
-                                    tint = Color(0xFF4CAF50),
-                                    modifier = Modifier.size(48.dp)
-                                )
-                            },
-                            title = {
-                                Text(
-                                    text = "Subscription Active! 🌸",
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center
-                                )
-                            },
-                            text = {
-                                Text(
-                                    text = "Thank you for subscribing to VelvetCycle Premium.\n\nPayment ID: $lastPaymentId\nPlan: ${storageHelper.subscriptionPlan.replaceFirstChar { it.uppercase() }}",
-                                    textAlign = TextAlign.Center
-                                )
-                            },
-                            confirmButton = {
-                                Button(
-                                    onClick = {
-                                        isSuccessDialogVisible = false
-                                        finish()
-                                    },
-                                    colors = ButtonDefaults.buttonColors(containerColor = colors.pinkAccent),
-                                    modifier = Modifier.testTag("btn_close_success_dialog")
-                                ) {
-                                    Text("Done", color = Color.White)
-                                }
+                    ) { innerPadding ->
+                        SubscriptionContent(
+                            modifier = Modifier.padding(innerPadding),
+                            storageHelper = storageHelper,
+                            onSubscribeClicked = { planType, customKey, customPlanId ->
+                                launchCheckout(planType, customKey, customPlanId)
                             }
                         )
-                    }
 
-                    // Failure Dialog
-                    if (isErrorDialogVisible) {
-                        AlertDialog(
-                            onDismissRequest = { isErrorDialogVisible = false },
-                            icon = {
-                                Icon(
-                                    imageVector = Icons.Default.Star,
-                                    contentDescription = null,
-                                    tint = Color(0xFFE53935),
-                                    modifier = Modifier.size(48.dp)
-                                )
-                            },
-                            title = {
-                                Text(
-                                    text = "Payment Canceled or Failed",
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center
-                                )
-                            },
-                            text = {
-                                Text(
-                                    text = paymentStatusMessage ?: "The transaction could not be completed. Please try again.",
-                                    textAlign = TextAlign.Center
-                                )
-                            },
-                            confirmButton = {
-                                Button(
-                                    onClick = { isErrorDialogVisible = false },
-                                    colors = ButtonDefaults.buttonColors(containerColor = colors.pinkAccent),
-                                    modifier = Modifier.testTag("btn_close_error_dialog")
-                                ) {
-                                    Text("Try Again", color = Color.White)
+                        // Success Dialog
+                        if (isSuccessDialogVisible) {
+                            AlertDialog(
+                                onDismissRequest = { isSuccessDialogVisible = false },
+                                icon = {
+                                    Icon(
+                                        imageVector = Icons.Default.CheckCircle,
+                                        contentDescription = null,
+                                        tint = Color(0xFF4CAF50),
+                                        modifier = Modifier.size(48.dp)
+                                    )
+                                },
+                                title = {
+                                    Text(
+                                        text = Translations.t("sub_active_title", lang),
+                                        fontWeight = FontWeight.Bold,
+                                        textAlign = TextAlign.Center
+                                    )
+                                },
+                                text = {
+                                    Text(
+                                        text = Translations.t(
+                                            "sub_active_body",
+                                            lang,
+                                            lastPaymentId,
+                                            storageHelper.subscriptionPlan.replaceFirstChar { it.uppercase() }
+                                        ),
+                                        textAlign = TextAlign.Center
+                                    )
+                                },
+                                confirmButton = {
+                                    Button(
+                                        onClick = {
+                                            isSuccessDialogVisible = false
+                                            finish()
+                                        },
+                                        colors = ButtonDefaults.buttonColors(containerColor = colors.pinkAccent),
+                                        modifier = Modifier.testTag("btn_close_success_dialog")
+                                    ) {
+                                        Text(Translations.t("sub_done", lang), color = Color.White)
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        }
+
+                        // Failure Dialog
+                        if (isErrorDialogVisible) {
+                            AlertDialog(
+                                onDismissRequest = { isErrorDialogVisible = false },
+                                icon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Star,
+                                        contentDescription = null,
+                                        tint = Color(0xFFE53935),
+                                        modifier = Modifier.size(48.dp)
+                                    )
+                                },
+                                title = {
+                                    Text(
+                                        text = Translations.t("sub_error_title", lang),
+                                        fontWeight = FontWeight.Bold,
+                                        textAlign = TextAlign.Center
+                                    )
+                                },
+                                text = {
+                                    Text(
+                                        text = paymentStatusMessage ?: Translations.t("sub_error_default", lang),
+                                        textAlign = TextAlign.Center
+                                    )
+                                },
+                                confirmButton = {
+                                    Button(
+                                        onClick = { isErrorDialogVisible = false },
+                                        colors = ButtonDefaults.buttonColors(containerColor = colors.pinkAccent),
+                                        modifier = Modifier.testTag("btn_close_error_dialog")
+                                    ) {
+                                        Text(Translations.t("sub_try_again", lang), color = Color.White)
+                                    }
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -212,12 +221,16 @@ class SubscriptionActivity : ComponentActivity(), PaymentResultWithDataListener 
         storageHelper.isPremiumUser = true
         lastPaymentId = pId
         isSuccessDialogVisible = true
-        Toast.makeText(this, "Payment Successful! Premium Unlocked.", Toast.LENGTH_LONG).show()
+        Toast.makeText(
+            this,
+            Translations.t("sub_toast_unlocked", storageHelper.appLanguage),
+            Toast.LENGTH_LONG
+        ).show()
     }
 
     override fun onPaymentError(code: Int, response: String?, paymentData: PaymentData?) {
         Log.e(TAG, "Payment Error ($code): $response")
-        paymentStatusMessage = response ?: "Payment processing was not completed."
+        paymentStatusMessage = response ?: Translations.t("sub_error_default", storageHelper.appLanguage)
         isErrorDialogVisible = true
     }
 }
@@ -229,6 +242,7 @@ private fun SubscriptionContent(
     onSubscribeClicked: (planType: String, customKey: String?, customPlanId: String?) -> Unit
 ) {
     val colors = LocalVelvetColors.current
+    val lang = LocalAppLanguage.current
     var selectedPlan by remember { mutableStateOf("yearly") } // "monthly" or "yearly"
     
     var showConfigSection by remember { mutableStateOf(false) }
@@ -278,7 +292,7 @@ private fun SubscriptionContent(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = if (isPremium) "VelvetCycle Premium Active" else "Unlock Full VelvetCycle Experience",
+                    text = if (isPremium) Translations.t("sub_hero_active", lang) else Translations.t("sub_hero_unlock", lang),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = if (isPremium) Color(0xFF1B5E20) else colors.textPrimary,
@@ -289,9 +303,13 @@ private fun SubscriptionContent(
 
                 Text(
                     text = if (isPremium)
-                        "Current Plan: ${storageHelper.subscriptionPlan.replaceFirstChar { it.uppercase() }}\nYou have full access to all premium insights and tools."
+                        Translations.t(
+                            "sub_hero_active_sub",
+                            lang,
+                            storageHelper.subscriptionPlan.replaceFirstChar { it.uppercase() }
+                        )
                     else
-                        "Enjoy accurate cycle forecasts, doctor export reports, custom notification schedules, and ad-free tracking.",
+                        Translations.t("sub_hero_unlock_sub", lang),
                     fontSize = 13.sp,
                     color = colors.textSecondary,
                     textAlign = TextAlign.Center
@@ -301,7 +319,7 @@ private fun SubscriptionContent(
 
         // Features Section
         Text(
-            text = "PREMIUM FEATURES",
+            text = Translations.t("sub_features_header", lang),
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             color = colors.textSecondary,
@@ -320,33 +338,33 @@ private fun SubscriptionContent(
             ) {
                 FeatureRow(
                     icon = Icons.Default.Psychology,
-                    title = "AI Cycle & Ovulation Forecasts",
-                    subtitle = "Enhanced multi-cycle prediction algorithm"
+                    title = Translations.t("sub_feat_1_title", lang),
+                    subtitle = Translations.t("sub_feat_1_sub", lang)
                 )
                 HorizontalDivider(color = colors.border, thickness = 0.5.dp)
                 FeatureRow(
                     icon = Icons.Default.Star,
-                    title = "Medical PDF Cycle Reports",
-                    subtitle = "One-click health reports formatted for your doctor"
+                    title = Translations.t("sub_feat_2_title", lang),
+                    subtitle = Translations.t("sub_feat_2_sub", lang)
                 )
                 HorizontalDivider(color = colors.border, thickness = 0.5.dp)
                 FeatureRow(
                     icon = Icons.Default.Lock,
-                    title = "Private PIN & Biometric Guard",
-                    subtitle = "Bank-grade encryption for sensitive symptom logs"
+                    title = Translations.t("sub_feat_3_title", lang),
+                    subtitle = Translations.t("sub_feat_3_sub", lang)
                 )
                 HorizontalDivider(color = colors.border, thickness = 0.5.dp)
                 FeatureRow(
                     icon = Icons.Default.Notifications,
-                    title = "Smart Period & Pill Reminders",
-                    subtitle = "Customizable notification times & days before"
+                    title = Translations.t("sub_feat_4_title", lang),
+                    subtitle = Translations.t("sub_feat_4_sub", lang)
                 )
             }
         }
 
         // Pricing Tiers
         Text(
-            text = "SELECT YOUR PLAN",
+            text = Translations.t("sub_select_plan", lang),
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             color = colors.textSecondary,
@@ -356,10 +374,10 @@ private fun SubscriptionContent(
 
         // Plan 1: Yearly (Recommended)
         PlanCard(
-            title = "Yearly Pass",
-            priceText = "₹399 / year",
-            subtext = "Equivalent to ₹33.25 / month",
-            badgeText = "SAVE 52% — BEST VALUE",
+            title = Translations.t("sub_yearly_title", lang),
+            priceText = Translations.t("sub_yearly_price", lang),
+            subtext = Translations.t("sub_yearly_sub", lang),
+            badgeText = Translations.t("sub_yearly_badge", lang),
             isSelected = selectedPlan == "yearly",
             colors = colors,
             onClick = { selectedPlan = "yearly" },
@@ -368,9 +386,9 @@ private fun SubscriptionContent(
 
         // Plan 2: Monthly
         PlanCard(
-            title = "Monthly Pass",
-            priceText = "₹70 / month",
-            subtext = "Flexible month-to-month subscription",
+            title = Translations.t("sub_monthly_title", lang),
+            priceText = Translations.t("sub_monthly_price", lang),
+            subtext = Translations.t("sub_monthly_sub", lang),
             badgeText = null,
             isSelected = selectedPlan == "monthly",
             colors = colors,
@@ -405,14 +423,14 @@ private fun SubscriptionContent(
                             modifier = Modifier.size(20.dp)
                         )
                         Text(
-                            text = "Razorpay API Keys & Plan IDs",
+                            text = Translations.t("sub_rzp_config", lang),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.textPrimary
                         )
                     }
                     Text(
-                        text = if (showConfigSection) "Hide" else "Edit",
+                        text = if (showConfigSection) Translations.t("sub_hide", lang) else Translations.t("sub_edit", lang),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = colors.pinkAccent
@@ -427,7 +445,7 @@ private fun SubscriptionContent(
                             razorpayKeyInput = it
                             storageHelper.razorpayKeyId = it
                         },
-                        label = { Text("Razorpay Key ID (e.g. rzp_test_...)") },
+                        label = { Text(Translations.t("sub_lbl_rzp_key", lang)) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("input_razorpay_key"),
@@ -441,7 +459,7 @@ private fun SubscriptionContent(
                             monthlyPlanIdInput = it
                             storageHelper.monthlyPlanId = it
                         },
-                        label = { Text("Monthly Plan ID (e.g. plan_xxx)") },
+                        label = { Text(Translations.t("sub_lbl_monthly_id", lang)) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("input_monthly_plan_id"),
@@ -455,7 +473,7 @@ private fun SubscriptionContent(
                             yearlyPlanIdInput = it
                             storageHelper.yearlyPlanId = it
                         },
-                        label = { Text("Yearly Plan ID (e.g. plan_yyy)") },
+                        label = { Text(Translations.t("sub_lbl_yearly_id", lang)) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("input_yearly_plan_id"),
@@ -483,7 +501,7 @@ private fun SubscriptionContent(
             shape = RoundedCornerShape(12.dp)
         ) {
             Text(
-                text = if (selectedPlan == "yearly") "Subscribe Yearly — ₹399" else "Subscribe Monthly — ₹70",
+                text = if (selectedPlan == "yearly") Translations.t("sub_cta_yearly", lang) else Translations.t("sub_cta_monthly", lang),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White
@@ -491,7 +509,7 @@ private fun SubscriptionContent(
         }
 
         Text(
-            text = "Payments are safely processed by Razorpay. Cancel anytime in account settings.",
+            text = Translations.t("sub_disclaimer", lang),
             fontSize = 11.sp,
             color = colors.textSecondary,
             textAlign = TextAlign.Center,

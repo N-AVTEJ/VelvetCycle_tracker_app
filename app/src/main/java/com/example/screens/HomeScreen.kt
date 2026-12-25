@@ -190,27 +190,26 @@ fun HomeScreen(
     val isFertileUpcoming = today.isBefore(fertileWindowStart)
 
     // Translations helper
-    val greetingLabel = if (lang == "हिंदी") "नमस्ते, $userName!" else if (lang == "తెలుగు") "హలో, $userName!" else "Hello, $userName!"
-    
+    val greetingLabel = Translations.t("home_greeting", lang, userName)
+
     val dateText = when (lang) {
-        "हिंदी" -> today.format(DateTimeFormatter.ofPattern("dd MMMM yyyy"))
-        "తెలుగు" -> today.format(DateTimeFormatter.ofPattern("dd MMMM yyyy"))
-        else -> today.format(DateTimeFormatter.ofPattern("EEEE, MMMM d"))
+        "हिंदी", "తెలుగు" -> Translations.formatDate(today, lang)
+        else -> today.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", java.util.Locale.ENGLISH))
     }
 
-    val cycleStatusTitle = if (lang == "हिंदी") "चक्र की स्थिति" else if (lang == "తెలుగు") "చక్రం స్థితి" else "Cycle Status"
-    val nextPeriodTitle = if (lang == "हिंदी") "अगला मासिक धर्म" else if (lang == "తెలుగు") "తదుపరి పీరియడ్" else "Next Period"
-    val fertilityTitle = if (lang == "हिंदी") "प्रजनन क्षमता" else if (lang == "తెలుగు") "సంతానోత్పత్తి స్థితి" else "Fertility Status"
-    val smartReminderTitle = if (lang == "हिंदी") "स्मार्ट अनुस्मारक" else if (lang == "తెలుగు") "స్మార్ట్ రిమైండర్" else "Smart Reminder"
-    val todaysGuideTitle = if (lang == "हिंदी") "आज का गाइड" else if (lang == "తెలుగు") "ఈ రోజు గైడ్" else "Today's Guide"
+    val cycleStatusTitle = Translations.t("home_cycle_status", lang)
+    val nextPeriodTitle = Translations.t("home_next_period", lang)
+    val fertilityTitle = Translations.t("home_fertility_status", lang)
+    val smartReminderTitle = Translations.t("home_smart_reminder", lang)
+    val todaysGuideTitle = Translations.t("home_todays_guide", lang)
 
-    val bodyAwarenessLabel = if (lang == "हिंदी") "शरीर के प्रति जागरूकता" else if (lang == "తెలుగు") "శరీర అవగాహన" else "BODY AWARENESS"
-    val nutritionLabel = if (lang == "हिंदी") "पोषण योजना" else if (lang == "తెలుగు") "ఆహార ప్రణాళిక" else "NUTRITION PLAN"
-    val exerciseLabelText = if (lang == "हिंदी") "व्यायाम सलाह" else if (lang == "తెలుగు") "వ్యాయామ సలహా" else "WORKOUT ADVICE"
+    val bodyAwarenessLabel = Translations.t("home_body_awareness", lang)
+    val nutritionLabel = Translations.t("home_nutrition_plan", lang)
+    val exerciseLabelText = Translations.t("home_workout_advice", lang)
 
     // Phase Descriptions and Titles (with Day Before Period Override)
     val phaseTitle = if (isDayBefore) {
-        if (lang == "हिंदी") "तैयारी का दिन" else if (lang == "తెలుగు") "సిద్ధమవ్వాల్సిన రోజు" else "Day Before Period"
+        Translations.t("home_day_before_title", lang)
     } else {
         Translations.t(currentPhase.lowercase(), lang)
     }
@@ -221,41 +220,36 @@ fun HomeScreen(
         Translations.t("phase_desc_" + currentPhase.lowercase(), lang)
     }
 
+    val phaseKey = when (currentPhase.lowercase()) {
+        "menstruation" -> "menstruation"
+        "follicular" -> "follicular"
+        "ovulation" -> "ovulation"
+        else -> "luteal"
+    }
+
     // Localized Phase Guide Data (with Day Before Period Override)
     val foodMorning = if (isDayBefore) {
         Translations.t("day_before_food_morning", lang)
-    } else when (currentPhase.lowercase()) {
-        "menstruation" -> if (lang == "हिंदी") "आयरन से भरपूर खाद्य पदार्थ — पालक, खजूर, अनार का रस, चुकंदर" else if (lang == "తెలుగు") "ఐరన్ ఎక్కువగా ఉండే ఆహారం — పాలకూర, ఖర్జూరాలు, దానిమ్మ జ్యూస్, బీట్‌రూట్" else "Iron-rich foods — spinach, dates, pomegranate juice, beetroot"
-        "follicular" -> if (lang == "हिंदी") "ताजे फल, अंकुरित अनाज, दही, हरी सब्जियां" else if (lang == "తెలుగు") "తాజా పండ్లు, మొలకలు, పెరుగు, ఆకుకూరలు" else "Fresh fruits, sprouts, yogurt, green vegetables"
-        "ovulation" -> if (lang == "हिंदी") "साबुत अनाज, फल, सलाद, बादाम, अखरोट" else if (lang == "తెలుగు") "ధాన్యాలు, పండ్లు, సలాడ్స్, బాదం, అక్రోట్" else "Whole grains, fruit salads, almonds, walnuts"
-        else -> if (lang == "हिंदी") "फाइबर युक्त खाद्य पदार्थ — दलिया, शकरकंद, मैग्नीशियम" else if (lang == "తెలుగు") "పీచు పదార్థాలు — ఓట్స్, చిలగడదుంప, మెగ్నీషియం" else "Fiber-rich foods — oats, sweet potatoes, magnesium"
+    } else {
+        Translations.t("food_morn_$phaseKey", lang)
     }
 
     val foodAfternoon = if (isDayBefore) {
         Translations.t("day_before_food_afternoon", lang)
-    } else when (currentPhase.lowercase()) {
-        "menstruation" -> if (lang == "हिंदी") "डार्क चॉकलेट, अदरक की चाय, गर्म नींबू पानी" else if (lang == "తెలుగు") "డార్క్ చాక్లెట్, అల్లం టీ, గోరువెచ్చని నిమ్మరసం" else "Dark chocolate, ginger tea, warm lemon water"
-        "follicular" -> if (lang == "हिंदी") "मिश्रित मेवे, कद्दू के बीज, नारियल पानी" else if (lang == "తెలుగు") "గింజలు, గుమ్మడికాయ విత్తనాలు, కొబ్బరి నీరు" else "Mixed nuts, pumpkin seeds, coconut water"
-        "ovulation" -> if (lang == "हिंदी") "अंजीर, जामुन, अलसी के बीज का काढ़ा" else if (lang == "తెలుగు") "అంజీర పండ్లు, బెర్రీస్, అవిసె గింజలు" else "Figs, berries, flax seeds smoothie"
-        else -> if (lang == "हिंदी") "कद्दू के बीज, कैमोमाइल हर्बल चाय" else if (lang == "తెలుగు") "గుమ్మడికాయ విత్తనాలు, చేమంతి టీ" else "Pumpkin seeds, chamomile herbal tea"
+    } else {
+        Translations.t("food_aft_$phaseKey", lang)
     }
 
     val foodEvening = if (isDayBefore) {
         Translations.t("day_before_food_evening", lang)
-    } else when (currentPhase.lowercase()) {
-        "menstruation" -> if (lang == "हिंदी") "गर्म सूप, खिचड़ी, हल्का दाल चावल। ठंडा या तीखा भोजन न करें।" else if (lang == "తెలుగు") "వేడి సూప్, కిచిడీ, పప్పు అన్నం. చల్లని లేదా కారంగా ఉండే ఆహారం వద్దు." else "Warm soup, khichdi, light dal rice. Avoid cold or spicy food."
-        "follicular" -> if (lang == "हिंदी") "भुनी हुई सब्जियां, ग्रिल्ड प्रोटीन, ब्राउन राइस" else if (lang == "తెలుగు") "కూరగాయలు, గ్రిల్డ్ ప్రోటీన్, బ్రౌన్ రైస్" else "Roasted vegetables, grilled protein, brown rice"
-        "ovulation" -> if (lang == "हिंदी") "हरी पत्तेदार सब्जियां, क्विनोआ सलाद, सूप" else if (lang == "తెలుగు") "ఆకుకూరలు, క్వినోవా సలాడ్, వేడి సూప్" else "Leafy greens, quinoa salad, clear soup"
-        else -> if (lang == "हिंदी") "भुनी हुई शकरकंद, हर्बल सूप, मूंग दाल खिचड़ी" else if (lang == "తెలుగు") "చిలగడదుంప ఫ్రై, హెర్బల్ సూప్, పెసరపప్పు కిచిడీ" else "Baked sweet potato, herbal soup, mung dal khichdi"
+    } else {
+        Translations.t("food_eve_$phaseKey", lang)
     }
 
     val workoutAdvice = if (isDayBefore) {
         Translations.t("day_before_exercise", lang)
-    } else when (currentPhase.lowercase()) {
-        "menstruation" -> if (lang == "हिंदी") "बालासन, बिल्ली-गाय खिंचाव, धीमी सैर। कठिन व्यायाम से बचें।" else if (lang == "తెలుగు") "బాలాసనం, పిల్లి-ఆవు స్ట్రెచ్, నెమ్మదిగా నడవడం. కఠినమైన వ్యాయామాలు వద్దు." else "Child's pose, cat-cow stretch, slow walk. Avoid heavy lifting."
-        "follicular" -> if (lang == "हिंदी") "रनिंग, कार्डियो, सूर्य नमस्कार, लाइट वेट ट्रेनिंग" else if (lang == "తెలుగు") "రన్నింగ్, కార్డియో, సూర్య నమస్కారాలు, తేలికపాటి వెయిట్స్" else "Running, cardio, Surya Namaskar, light weight training"
-        "ovulation" -> if (lang == "हिंदी") "हाई-इंटेंसिटी इंटरवल ट्रेनिंग (HIIT), स्ट्रेंथ ट्रेनिंग, ज़ुम्बा" else if (lang == "తెలుగు") "హై-ఇంటెన్సిటీ వ్యాయామాలు (HIIT), స్ట్రెంగ్త్ ట్రైనింగ్, జుంబా" else "High-intensity interval training (HIIT), strength training, Zumba"
-        else -> if (lang == "हिंदी") "यांग योग, आसान पिलेट्स, तैरना, मध्यम स्ट्रेचिंग" else if (lang == "తెలుగు") "యోగ, తేలికపాటి పైలేట్స్, ఈత కొట్టడం, స్ట్రెచింగ్" else "Yin yoga, easy pilates, swimming, moderate stretching"
+    } else {
+        Translations.t("workout_$phaseKey", lang)
     }
 
     val screenModifier = if (isComfortModeOn) {
@@ -566,9 +560,7 @@ fun HomeScreen(
 
                     Text(
                         text = if (daysUntilNextPeriod == 1) {
-                            if (lang == "हिंदी") "आपका मासिक धर्म कल होने की उम्मीद है। पैड का स्टॉक कर लें।" 
-                            else if (lang == "తెలుగు") "మీ పీరియడ్ రేపు ప్రారంభమౌతుంది. ప్యాడ్‌లు సిద్ధం చేసుకోండి." 
-                            else "Your period is expected tomorrow. Stock up on pads."
+                            Translations.t("home_period_tomorrow_pads", lang)
                         } else {
                             Translations.t("pad_reminder_banner_text", lang)
                         },
@@ -585,8 +577,8 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         val context = androidx.compose.ui.platform.LocalContext.current
-                        val shopBlinkitLabel = if (lang == "हिंदी") "ब्लिंकिट से मंगवाएं" else if (lang == "తెలుగు") "బ్లింకిట్ ప్యాడ్స్" else "Order on Blinkit"
-                        val shopZeptoLabel = if (lang == "हिंदी") "जेप्टो से मंगवाएं" else if (lang == "తెలుగు") "జెప్టో ప్యాడ్స్" else "Order on Zepto"
+                        val shopBlinkitLabel = Translations.t("home_order_blinkit", lang)
+                        val shopZeptoLabel = Translations.t("home_order_zepto", lang)
 
                         Button(
                             onClick = { com.example.utils.StoreLinks.openStore(context, "blinkit") },
@@ -866,9 +858,8 @@ fun HomeScreen(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 val nextPeriodDate = CycleEngine.getNextPeriodDate(lastPeriodStart, cycleLength)
-                val expectedStartLabel = if (lang == "हिंदी") "अपेक्षित शुरुआत: " else if (lang == "తెలుగు") "అంచనా తేదీ: " else "Expected Start: "
                 Text(
-                    text = expectedStartLabel + Translations.formatDate(nextPeriodDate, lang),
+                    text = Translations.t("home_expected_start_prefix", lang, Translations.formatDate(nextPeriodDate, lang)),
                     fontSize = 13.sp,
                     color = colors.textSecondary
                 )
@@ -925,9 +916,8 @@ fun HomeScreen(
                                 color = colors.pinkAccent
                             )
                             Spacer(modifier = Modifier.height(4.dp))
-                            val conceptionAdvice = if (lang == "हिंदी") "गर्भाधान की उच्च संभावना।" else if (lang == "తెలుగు") "గర్భం దాల్చడానికి అనుకూల సమయం." else "High chance of conception today."
                             Text(
-                                text = conceptionAdvice,
+                                text = Translations.t("home_high_conception", lang),
                                 fontSize = 13.sp,
                                 color = colors.textPrimary
                             )
@@ -935,34 +925,30 @@ fun HomeScreen(
                     }
                 } else if (isFertileUpcoming) {
                     Column {
-                        val upcomingFertilityLabel = if (lang == "हिंदी") "उर्वर अवधि आ रही है" else if (lang == "తెలుగు") "సంతానోత్పత్తి సమయం రాబోతోంది" else "Fertile window is upcoming"
                         Text(
-                            text = upcomingFertilityLabel,
+                            text = Translations.t("home_fertile_upcoming", lang),
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = colors.textPrimary
                         )
                         Spacer(modifier = Modifier.height(4.dp))
-                        val startsOnLabel = if (lang == "हिंदी") "शुरुआत तिथि: " else if (lang == "తెలుగు") "ప్రారంభ తేదీ: " else "Starts on "
                         Text(
-                            text = startsOnLabel + Translations.formatDate(fertileWindowStart, lang),
+                            text = Translations.t("home_starts_on_prefix", lang, Translations.formatDate(fertileWindowStart, lang)),
                             fontSize = 13.sp,
                             color = colors.textSecondary
                         )
                     }
                 } else {
                     Column {
-                        val passedFertilityLabel = if (lang == "हिंदी") "उर्वर अवधि समाप्त हो चुकी है" else if (lang == "తెలుగు") "సంతానోత్పత్తి సమయం ముగిసింది" else "Fertile window has passed"
                         Text(
-                            text = passedFertilityLabel,
+                            text = Translations.t("home_fertile_passed", lang),
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = colors.textSecondary
                         )
                         Spacer(modifier = Modifier.height(4.dp))
-                        val cycleConcludedLabel = if (lang == "हिंदी") "इस चक्र का सक्रिय उर्वर चरण समाप्त हो गया।" else if (lang == "తెలుగు") "ఈ చక్రం యొక్క సంతానోత్పత్తి సమయం ముగిసింది." else "Active fertile period of this cycle concluded."
                         Text(
-                            text = cycleConcludedLabel,
+                            text = Translations.t("home_fertile_concluded", lang),
                             fontSize = 13.sp,
                             color = colors.textSecondary.copy(alpha = 0.7f)
                         )
@@ -972,9 +958,8 @@ fun HomeScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Predicted Ovulation
-                val predictedOvulationLabel = if (lang == "हिंदी") "अनुमानित डिंबोत्सर्जन: " else if (lang == "తెలుగు") "అండవిడుదల అంచనా తేదీ: " else "Predicted Ovulation: "
                 Text(
-                    text = predictedOvulationLabel + Translations.formatDate(ovulationDate, lang),
+                    text = Translations.t("home_predicted_ovulation_prefix", lang, Translations.formatDate(ovulationDate, lang)),
                     fontSize = 12.sp,
                     color = Teal,
                     fontWeight = FontWeight.Bold
@@ -1044,7 +1029,7 @@ fun HomeScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Restaurant,
-                        contentDescription = "Nutrition",
+                        contentDescription = nutritionLabel,
                         tint = colors.pinkAccent,
                         modifier = Modifier.size(18.dp)
                     )
@@ -1065,7 +1050,7 @@ fun HomeScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.LightMode,
-                        contentDescription = "Morning",
+                        contentDescription = Translations.t("food_morning", lang),
                         tint = Teal,
                         modifier = Modifier.size(16.dp).padding(top = 2.dp)
                     )
@@ -1085,7 +1070,7 @@ fun HomeScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.WbSunny,
-                        contentDescription = "Afternoon",
+                        contentDescription = Translations.t("food_afternoon", lang),
                         tint = Teal,
                         modifier = Modifier.size(16.dp).padding(top = 2.dp)
                     )
@@ -1105,7 +1090,7 @@ fun HomeScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.DarkMode,
-                        contentDescription = "Evening",
+                        contentDescription = Translations.t("food_evening", lang),
                         tint = Teal,
                         modifier = Modifier.size(16.dp).padding(top = 2.dp)
                     )
@@ -1127,7 +1112,7 @@ fun HomeScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.FitnessCenter,
-                        contentDescription = "Exercise",
+                        contentDescription = Translations.t("exercise", lang),
                         tint = colors.pinkAccent,
                         modifier = Modifier.size(18.dp)
                     )

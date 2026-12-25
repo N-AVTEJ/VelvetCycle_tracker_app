@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.example.LocalAppLanguage
 import com.example.components.NumberPad
 import com.example.components.PinDots
+import com.example.constants.Translations
 import com.example.ui.theme.LocalVelvetColors
 import com.example.utils.StorageHelper
 import kotlinx.coroutines.delay
@@ -71,7 +72,7 @@ fun PinSetupScreen(
                             flashSuccess = false
                             step = 4
                         } else {
-                            errorMessage = if (lang == "हिंदी") "पिन मेल नहीं खाए। फिर से प्रयास करें।" else if (lang == "తెలుగు") "పిన్ మ్యాచ్ కాలేదు. మళ్లీ ప్రయత్నించండి." else "PINs do not match. Try again."
+                            errorMessage = Translations.t("pin_setup_mismatch", lang)
                             isShaking = true
                             delay(500)
                             isShaking = false
@@ -117,7 +118,7 @@ fun PinSetupScreen(
                             modifier = Modifier.padding(top = 40.dp)
                         ) {
                             Text(
-                                text = "VelvetCycle",
+                                text = Translations.t("app_name", lang),
                                 fontSize = 32.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.pinkAccent,
@@ -125,7 +126,7 @@ fun PinSetupScreen(
                                 modifier = Modifier.padding(bottom = 8.dp)
                             )
                             Text(
-                                text = if (lang == "हिंदी") "अपनी गोपनीयता की रक्षा करें" else if (lang == "తెలుగు") "మీ గోప్యతను రక్షించుకోండి" else "Protect your privacy",
+                                text = Translations.t("pin_setup_protect_title", lang),
                                 fontSize = 24.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.textPrimary,
@@ -133,7 +134,7 @@ fun PinSetupScreen(
                             )
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
-                                text = if (lang == "हिंदी") "आपका चक्र डेटा व्यक्तिगत है। यह सुनिश्चित करने के लिए कि केवल आप ही VelvetCycle का उपयोग कर सकें, एक पिन सेट करें।" else if (lang == "తెలుగు") "మీ సైకిల్ డేటా వ్యక్తిగతమైనది. మీరు మాత్రమే VelvetCycle యాక్సెస్ చేయగలరని నిర్ధారించుకోవడానికి పిన్‌ని సెట్ చేయండి." else "Your cycle data is personal. Set a PIN to make sure only you can access VelvetCycle.",
+                                text = Translations.t("pin_setup_protect_body", lang),
                                 fontSize = 15.sp,
                                 color = colors.textSecondary,
                                 textAlign = TextAlign.Center,
@@ -150,15 +151,15 @@ fun PinSetupScreen(
                         ) {
                             BulletItem(
                                 icon = "🔒",
-                                text = if (lang == "हिंदी") "हर बार खोलने पर ऐप लॉक करें" else if (lang == "తెలుగు") "యాప్‌ను ప్రతిసారీ తెరిచినప్పుడు లాక్ చేయండి" else "Lock app on every open"
+                                text = Translations.t("pin_setup_bullet_1", lang)
                             )
                             BulletItem(
                                 icon = "📵",
-                                text = if (lang == "हिंदी") "पृष्ठभूमि में 2 मिनट के बाद ऑटो-लॉक" else if (lang == "తెలుగు") "నేపథ్యంలో 2 నిమిషాల తర్వాత ఆటో-లాక్ చేయబడుతుంది" else "Auto-lock after 2 minutes in background"
+                                text = Translations.t("pin_setup_bullet_2", lang)
                             )
                             BulletItem(
                                 icon = "🧮",
-                                text = if (lang == "हिंदी") "कैलेंडर के रूप में वैकल्पिक भेस" else if (lang == "తెలుగు") "కాలిక్యులేటర్గా దాచే ఐచ్ఛికం" else "Optional disguise as calculator"
+                                text = Translations.t("pin_setup_bullet_3", lang)
                             )
                         }
 
@@ -180,7 +181,7 @@ fun PinSetupScreen(
                                     .testTag("setup_set_pin_button")
                             ) {
                                 Text(
-                                    text = if (lang == "हिंदी") "पिन सेट करें" else if (lang == "తెలుగు") "పిన్ సెట్ చేయండి" else "Set PIN",
+                                    text = Translations.t("btn_set_pin", lang),
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
@@ -188,7 +189,7 @@ fun PinSetupScreen(
                             }
 
                             Text(
-                                text = if (lang == "हिंदी") "अभी छोड़ें" else if (lang == "తెలుగు") "ఇప్పుడే దాటవేయి" else "Skip for now",
+                                text = Translations.t("pin_setup_skip", lang),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = colors.pinkAccent,
@@ -203,15 +204,15 @@ fun PinSetupScreen(
                 2, 3 -> {
                     // STEP 2 & 3: Create and Confirm PIN
                     val headerText = if (step == 2) {
-                        if (lang == "हिंदी") "पिन बनाएं" else if (lang == "తెలుగు") "పిన్ సృష్టించండి" else "Create a PIN"
+                        Translations.t("pin_header_setup", lang)
                     } else {
-                        if (lang == "हिंदी") "अपने पिन की पुष्टि करें" else if (lang == "తెలుగు") "మీ పిన్‌ని నిర్ధారించండి" else "Confirm your PIN"
+                        Translations.t("pin_header_confirm", lang)
                     }
 
                     val subtext = if (step == 2) {
-                        if (lang == "हिंदी") "4 अंक चुनें जिन्हें आप याद रखेंगे" else if (lang == "తెలుగు") "మీరు గుర్తుంచుకోగల 4 అంకెలను ఎంచుకోండి" else "Choose 4 digits you will remember"
+                        Translations.t("pin_setup_choose_sub", lang)
                     } else {
-                        if (lang == "हिंदी") "वही 4 अंक दोबारा दर्ज करें" else if (lang == "తెలుగు") "అదే 4 అంకెలను మళ్లీ నమోదు చేయండి" else "Enter the same 4 digits again"
+                        Translations.t("pin_setup_reenter_sub", lang)
                     }
 
                     Column(
@@ -306,7 +307,7 @@ fun PinSetupScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Check,
-                                    contentDescription = "Success",
+                                    contentDescription = Translations.t("pin_success_desc", lang),
                                     tint = Color(0xFF4CAF50),
                                     modifier = Modifier
                                         .size(48.dp)
@@ -320,7 +321,7 @@ fun PinSetupScreen(
                             Spacer(modifier = Modifier.height(24.dp))
 
                             Text(
-                                text = if (lang == "हिंदी") "पिन सफलतापूर्वक सेट किया गया" else if (lang == "తెలుగు") "పిన్ విజయవంతంగా సెట్ చేయబడింది" else "PIN set successfully",
+                                text = Translations.t("pin_setup_success_title", lang),
                                 fontSize = 24.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.textPrimary,
@@ -330,7 +331,7 @@ fun PinSetupScreen(
                             Spacer(modifier = Modifier.height(8.dp))
 
                             Text(
-                                text = if (lang == "हिंदी") "VelvetCycle अब सुरक्षित है।" else if (lang == "తెలుగు") "VelvetCycle ఇప్పుడు రక్షించబడింది." else "VelvetCycle is now protected.",
+                                text = Translations.t("pin_setup_success_body", lang),
                                 fontSize = 15.sp,
                                 color = colors.textSecondary,
                                 textAlign = TextAlign.Center
@@ -351,13 +352,13 @@ fun PinSetupScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = if (lang == "हिंदी") "फिंगरप्रिंट भी सक्षम करें?" else if (lang == "తెలుగు") "వేలిముద్రను కూడా ప్రారంభించాలా?" else "Enable fingerprint too?",
+                                        text = Translations.t("pin_setup_enable_bio_title", lang),
                                         fontSize = 15.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         color = colors.textPrimary
                                     )
                                     Text(
-                                        text = if (lang == "हिंदी") "अनलॉक करने का तेज़ और सुरक्षित तरीका" else if (lang == "తెలుగు") "అన్‌లాక్ చేయడానికి వేగవంతమైన మరియు సురక్షితమైన మార్గం" else "Faster, more convenient way to unlock",
+                                        text = Translations.t("pin_setup_enable_bio_sub", lang),
                                         fontSize = 12.sp,
                                         color = colors.textSecondary
                                     )
@@ -393,7 +394,7 @@ fun PinSetupScreen(
                                 .testTag("setup_success_done_button")
                         ) {
                             Text(
-                                text = if (lang == "हिंदी") "हो गया" else if (lang == "తెలుగు") "పూర్తయింది" else "Done",
+                                text = Translations.t("btn_done", lang),
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White

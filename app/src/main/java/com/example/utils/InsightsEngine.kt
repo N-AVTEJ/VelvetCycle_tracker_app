@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import com.example.constants.Translations
 import java.io.File
 import java.time.LocalDate
 
@@ -138,7 +139,7 @@ object InsightsEngine {
      * Shares the appointment summary text strictly on-device via the Android system share sheet
      * (explicit user action only; no background upload or external server transmission).
      */
-    fun shareDoctorSummary(context: Context, summaryText: String): Boolean {
+    fun shareDoctorSummary(context: Context, summaryText: String, language: String = "English"): Boolean {
         return try {
             val summaryFile = File(context.cacheDir, "VelvetCycle_Doctor_Summary.txt")
             summaryFile.writeText(summaryText, Charsets.UTF_8)
@@ -151,19 +152,19 @@ object InsightsEngine {
 
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_SUBJECT, "VelvetCycle Appointment Summary")
+                putExtra(Intent.EXTRA_SUBJECT, Translations.t("doctor_flag_export_btn", language))
                 putExtra(Intent.EXTRA_TEXT, summaryText)
                 putExtra(Intent.EXTRA_STREAM, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
 
-            val chooser = Intent.createChooser(shareIntent, "Export this summary").apply {
+            val chooser = Intent.createChooser(shareIntent, Translations.t("doctor_flag_export_btn", language)).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(chooser)
             true
         } catch (e: Exception) {
-            Toast.makeText(context, "Unable to export summary. Please try again.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, Translations.t("insights_doctor_export_failed", language), Toast.LENGTH_SHORT).show()
             false
         }
     }

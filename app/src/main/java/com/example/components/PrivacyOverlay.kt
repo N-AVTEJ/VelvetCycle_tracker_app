@@ -11,6 +11,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.LocalAppLanguage
+import com.example.constants.Translations
 
 /**
  * PrivacyOverlay component for VelvetCycle.
@@ -28,6 +30,7 @@ fun PrivacyOverlay(
     isDisguised: Boolean = false,
     modifier: Modifier = Modifier
 ) {
+    val lang = LocalAppLanguage.current
     if (isDisguised) {
         Box(
             modifier = modifier
@@ -41,7 +44,7 @@ fun PrivacyOverlay(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = "Calculator",
+                    text = Translations.t("privacy_calculator_label", lang),
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Medium,
                     color = Color(0xFF9E9EA7)
@@ -61,7 +64,7 @@ fun PrivacyOverlay(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = "VelvetCycle",
+                    text = Translations.t("app_name", lang),
                     fontSize = 36.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,

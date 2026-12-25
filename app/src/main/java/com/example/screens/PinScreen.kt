@@ -32,6 +32,7 @@ import com.example.components.CalculatorDisguise
 import com.example.components.LockoutTimer
 import com.example.components.NumberPad
 import com.example.components.PinDots
+import com.example.constants.Translations
 import com.example.ui.theme.LocalVelvetColors
 import com.example.utils.StorageHelper
 import kotlinx.coroutines.delay
@@ -120,15 +121,15 @@ fun PinScreen(
 
                     override fun onAuthenticationFailed() {
                         super.onAuthenticationFailed()
-                        val failedMsg = if (lang == "हिंदी") "सत्यापन विफल रहा" else if (lang == "తెలుగు") "ధృవీకరణ విఫలమైంది" else "Authentication failed"
+                        val failedMsg = Translations.t("pin_auth_failed", lang)
                         Toast.makeText(context, failedMsg, Toast.LENGTH_SHORT).show()
                     }
                 }
             )
 
-            val promptTitle = if (lang == "हिंदी") "VelvetCycle को अनलॉक करें" else if (lang == "తెలుగు") "VelvetCycle అన్‌లాక్ చేయండి" else "Unlock VelvetCycle"
-            val promptSubtitle = if (lang == "हिंदी") "अनलॉक करने के लिए अपनी उंगली या चेहरे का उपयोग करें" else if (lang == "తెలుగు") "అన్‌లాక్ చేయడానికి వేలిముద్ర లేదా ఫేస్ లాక్ ఉపయోగించండి" else "Use your fingerprint or face to authenticate"
-            val promptNegative = if (lang == "हिंदी") "पिन का उपयोग करें" else if (lang == "తెలుగు") "పిన్ ఉపయోగించండి" else "Use PIN"
+            val promptTitle = Translations.t("pin_bio_prompt_title", lang)
+            val promptSubtitle = Translations.t("pin_bio_prompt_sub", lang)
+            val promptNegative = Translations.t("pin_use_pin", lang)
 
             val promptInfo = BiometricPrompt.PromptInfo.Builder()
                 .setTitle(promptTitle)
@@ -165,18 +166,18 @@ fun PinScreen(
         val attempts = updatedStatus.attempts
         if (updatedStatus.isLocked) {
             if (attempts >= 10) {
-                errorMessage = if (lang == "हिंदी") "अत्यधिक विफल प्रयास। डेटा सुरक्षा मोड सक्रिय है।" else if (lang == "తెలుగు") "చాలా సార్లు విఫల ప్రయత్నాలు. డేటా రక్షణ మోడ్ యాక్టివ్ చేయబడింది." else "Too many failed attempts. Data protection mode active."
+                errorMessage = Translations.t("pin_err_tier10", lang)
             } else if (attempts >= 7) {
-                errorMessage = if (lang == "हिंदी") "अत्यधिक गलत प्रयास। 30 मिनट के लिए अवरुद्ध।" else if (lang == "తెలుగు") "ఎక్కువ సార్లు తప్పుగా టైప్ చేసారు. 30 నిమిషాలు లాక్ చేయబడింది." else "Too many wrong attempts. Locked for 30 minutes."
+                errorMessage = Translations.t("pin_err_30m", lang)
             } else if (attempts >= 5) {
-                errorMessage = if (lang == "हिंदी") "अत्यधिक गलत प्रयास। 5 मिनट के लिए अवरुद्ध।" else if (lang == "తెలుగు") "ఎక్కువ సార్లు తప్పుగా టైప్ చేసారు. 5 నిమిషాలు లాక్ చేయబడింది." else "Too many wrong attempts. Locked for 5 minutes."
+                errorMessage = Translations.t("pin_err_5m", lang)
             } else {
-                errorMessage = if (lang == "हिंदी") "अत्यधिक गलत प्रयास। 30 सेकंड के लिए अवरुद्ध।" else if (lang == "తెలుగు") "ఎక్కువ సార్లు తప్పుగా టైప్ చేసారు. 30 సెకన్లు లాక్ చేయబడింది." else "Too many wrong attempts. Locked for 30 seconds."
+                errorMessage = Translations.t("pin_err_30s", lang)
             }
         } else {
             val remaining = 3 - attempts
             val rem = if (remaining > 0) remaining else 1
-            errorMessage = if (lang == "हिंदी") "गलत पिन। ${rem} प्रयास शेष।" else if (lang == "తెలుగు") "తప్పు పిన్. ఇంకా ${rem} సార్లు మాత్రమే అవకాశం ఉంది." else "Incorrect PIN. $rem attempts remaining."
+            errorMessage = Translations.t("pin_err_remaining", lang, rem)
             isShaking = true
             scope.launch {
                 delay(300)
@@ -189,7 +190,7 @@ fun PinScreen(
     val onDigitPressed: (String) -> Unit = { digit ->
         if (lockoutTimeLeft > 0) {
             val secondsLeft = (lockoutTimeLeft / 1000L)
-            errorMessage = if (lang == "हिंदी") "कृपया $secondsLeft सेकंड बाद पुनः प्रयास करें" else if (lang == "తెలుగు") "దయచేసి $secondsLeft సెకన్ల తర్వాత ప్రయత్నించండి" else "Try again in $secondsLeft seconds"
+            errorMessage = Translations.t("pin_err_wait_sec", lang, secondsLeft)
         } else if (enteredDigits.length < 4) {
             enteredDigits += digit
             errorMessage = ""
@@ -232,7 +233,7 @@ fun PinScreen(
                                     flashSuccess = false
                                     onSetupComplete()
                                 } else {
-                                    errorMessage = if (lang == "हिंदी") "पिन मेल नहीं खाए। फिर से शुरू करें।" else if (lang == "తెలుగు") "పిన్ మ్యాచ్ కాలేదు. మళ్లీ మొదలు పెట్టండి." else "PINs did not match. Start over."
+                                    errorMessage = Translations.t("pin_err_mismatch_restart", lang)
                                     isShaking = true
                                     delay(500)
                                     isShaking = false
@@ -276,14 +277,14 @@ fun PinScreen(
             },
             title = {
                 Text(
-                    text = if (lang == "हिंदी") "आपातकालीन डेटा मिटाएं" else if (lang == "తెలుగు") "అత్యవసర డేటా తుడిచివేయి" else "Emergency Wipe",
+                    text = Translations.t("pin_wipe_title", lang),
                     fontWeight = FontWeight.Bold,
                     color = colors.textPrimary
                 )
             },
             text = {
                 Text(
-                    text = if (lang == "हिंदी") "क्या आप वाकई सारा डेटा स्थायी रूप से मिटाना चाहते हैं और ऐप को रीसेट करना चाहते हैं? इसे वापस नहीं लिया जा सकता।" else if (lang == "తెలుగు") "మీరు నిజంగా మొత్తం డేటాను శాశ్వతంగా తుడిచివేసి, యాప్‌ని రీసెట్ చేయాలనుకుంటున్నారా? దీనిని తిరిగి పొందలేరు." else "Are you sure you want to permanently erase all data and reset the app? This cannot be undone.",
+                    text = Translations.t("pin_wipe_body", lang),
                     color = colors.textPrimary,
                     fontSize = 14.sp
                 )
@@ -297,7 +298,7 @@ fun PinScreen(
                     }
                 ) {
                     Text(
-                        text = if (lang == "हिंदी") "डेटा मिटाएं" else if (lang == "తెలుగు") "డేటాను తుడిచివేయి" else "Wipe All Data",
+                        text = Translations.t("pin_wipe_confirm", lang),
                         color = MaterialTheme.colorScheme.error,
                         fontWeight = FontWeight.Bold
                     )
@@ -313,7 +314,7 @@ fun PinScreen(
                     }
                 ) {
                     Text(
-                        text = if (lang == "हिंदी") "रद्द करें" else if (lang == "తెలుగు") "రద్దు చేయి" else "Cancel",
+                        text = Translations.t("share_cancel_btn", lang),
                         color = colors.textSecondary
                     )
                 }
@@ -339,13 +340,13 @@ fun PinScreen(
     } else {
         // --- BEAUTIFUL STANDARD VELVETCYCLE PIN DESIGN ---
         val headerText = when (currentMode) {
-            is PinMode.Verify -> com.example.constants.Translations.t("pin_header_unlock", lang)
-            is PinMode.Setup -> com.example.constants.Translations.t("pin_header_setup", lang)
-            is PinMode.Confirm -> com.example.constants.Translations.t("pin_header_confirm", lang)
-            is PinMode.Change -> com.example.constants.Translations.t("pin_header_change", lang)
+            is PinMode.Verify -> Translations.t("pin_header_unlock", lang)
+            is PinMode.Setup -> Translations.t("pin_header_setup", lang)
+            is PinMode.Confirm -> Translations.t("pin_header_confirm", lang)
+            is PinMode.Change -> Translations.t("pin_header_change", lang)
         }
 
-        val subTitleLabel = if (lang == "हिंदी") "आपका सुरक्षित चक्र साथी" else if (lang == "తెలుగు") "మీ సురక్షిత సైకిల్ గైడ్" else "YOUR INTIMATE HEALTH PARTNER"
+        val subTitleLabel = Translations.t("pin_subtitle", lang)
 
         val isTier10Active = (lockoutTimeLeft > 0 && lockoutStatus.attempts >= 10)
         val screenBgColor = if (isTier10Active) {
@@ -376,7 +377,7 @@ fun PinScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "VelvetCycle",
+                            text = Translations.t("app_name", lang),
                             fontSize = 32.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (isTier10Active) Color(0xFFFF5252) else colors.pinkAccent,
@@ -384,14 +385,14 @@ fun PinScreen(
                         )
                         Icon(
                             imageVector = Icons.Default.Lock,
-                            contentDescription = "Locked",
+                            contentDescription = Translations.t("pin_locked_desc", lang),
                             tint = if (isTier10Active) Color(0xFFFF5252) else colors.pinkAccent,
                             modifier = Modifier.size(24.dp)
                         )
                     }
 
                     Text(
-                        text = if (isTier10Active) "DATA PROTECTION ACTIVE" else subTitleLabel,
+                        text = if (isTier10Active) Translations.t("pin_data_protection_active", lang) else subTitleLabel,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (isTier10Active) Color(0xFFFF8A80) else colors.textSecondary,
@@ -462,7 +463,7 @@ fun PinScreen(
                             if (currentMode == PinMode.Verify) {
                                 // "Forgot PIN? Delete all data" link
                                 Text(
-                                    text = if (lang == "हिंदी") "पिन भूल गए? सारा डेटा मिटाएं" else if (lang == "తెలుగు") "పిన్ మర్చిపోయారా? మొత్తం డేటా తుడిచివేయండి" else "Forgot PIN? Delete all data",
+                                    text = Translations.t("pin_forgot_wipe", lang),
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.error,
@@ -476,7 +477,7 @@ fun PinScreen(
                                 if (storageHelper.biometricEnabled && isBiometricHardwareAvailable) {
                                     // "Use fingerprint" button
                                     Text(
-                                        text = if (lang == "हिंदी") "फिंगरप्रिंट का उपयोग करें" else if (lang == "తెలుగు") "వేలిముద్ర ఉపయోగించండి" else "Use fingerprint",
+                                        text = Translations.t("pin_use_fingerprint", lang),
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = colors.pinkAccent,
@@ -489,7 +490,7 @@ fun PinScreen(
                             }
 
                             if (onCancelSetup != null && (currentMode is PinMode.Setup || currentMode is PinMode.Confirm)) {
-                                val cancelSetupLabel = if (lang == "हिंदी") "सेटअप रद्द करें" else if (lang == "తెలుగు") "సెటప్ రద్దు చేయి" else "Cancel Setup"
+                                val cancelSetupLabel = Translations.t("pin_cancel_setup", lang)
                                 TextButton(
                                     onClick = onCancelSetup,
                                     modifier = Modifier.testTag("pin_cancel_setup_button")

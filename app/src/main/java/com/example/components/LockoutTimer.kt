@@ -28,8 +28,7 @@ fun LockoutTimer(
     val colors = LocalVelvetColors.current
     val lang = LocalAppLanguage.current
 
-    val titleText = if (lang == "हिंदी") "अत्यधिक प्रयास" else if (lang == "తెలుగు") "చాలా సార్లు ప్రయత్నించారు" else "Too many attempts"
-    val warningText = if (lang == "हिंदी") "डेटा सुरक्षा मोड सक्रिय है।" else if (lang == "తెలుగు") "డేటా రక్షణ మోడ్ యాక్టివ్ చేయబడింది." else "Data protection mode active."
+    val titleText = com.example.constants.Translations.t("lockout_title", lang)
 
     val formattedTime = rememberFormattedTime(timeLeftMs)
     val progress = if (totalDurationMs > 0) {
@@ -93,7 +92,7 @@ fun LockoutTimer(
         )
 
         if (isDataProtectionWarning) {
-            val fullWarning = if (lang == "हिंदी") "अत्यधिक विफल प्रयास। डेटा सुरक्षा मोड सक्रिय है।" else if (lang == "తెలుగు") "చాలా సార్లు విఫల ప్రయత్నాలు. డేటా రక్షణ మోడ్ యాక్టివ్ చేయబడింది." else "Too many failed attempts. Data protection mode active."
+            val fullWarning = com.example.constants.Translations.t("pin_err_tier10", lang)
             Spacer(modifier = Modifier.height(18.dp))
             Box(
                 modifier = Modifier

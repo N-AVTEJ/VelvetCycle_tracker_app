@@ -166,7 +166,7 @@ fun InsightsScreen(
                         topSymptoms = topSymptoms.map { it.key to it.value },
                         lastThreePeriodDates = lastThreePeriodDates
                     )
-                    InsightsEngine.shareDoctorSummary(context, summaryText)
+                    InsightsEngine.shareDoctorSummary(context, summaryText, lang)
                 },
                 onDismiss = {
                     storageHelper.dismissDoctorFlagFor30Days()
@@ -181,14 +181,14 @@ fun InsightsScreen(
                 StatCard(
                     title = Translations.t("avg_cycle_length", lang),
                     value = "$avgCycle",
-                    unit = "days",
+                    unit = Translations.t("unit_days", lang),
                     icon = Icons.Default.Schedule,
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
                     title = Translations.t("avg_period_duration", lang),
                     value = "$avgPeriod",
-                    unit = "days",
+                    unit = Translations.t("unit_days", lang),
                     icon = Icons.AutoMirrored.Filled.Assignment,
                     modifier = Modifier.weight(1f)
                 )
@@ -197,7 +197,7 @@ fun InsightsScreen(
                 StatCard(
                     title = Translations.t("cycles_tracked", lang),
                     value = "$totalTracked",
-                    unit = "cycles",
+                    unit = Translations.t("unit_cycles", lang),
                     icon = Icons.Default.BarChart,
                     modifier = Modifier.weight(1f)
                 )
@@ -302,7 +302,7 @@ fun InsightsScreen(
 
                     if (topSymptoms.isEmpty()) {
                         Text(
-                            text = "No symptoms logged yet.",
+                            text = Translations.t("no_symptoms_logged", lang),
                             color = colors.textSecondary,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(vertical = 12.dp)
@@ -362,7 +362,7 @@ fun InsightsScreen(
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    val cycleLabel = if (lang == "हिंदी") "चक्र इतिहास" else if (lang == "తెలుగు") "చక్రాల చరిత్ర" else "Cycle History"
+                    val cycleLabel = Translations.t("insights_cycle_history", lang)
                     Text(
                         text = cycleLabel,
                         fontSize = 15.sp,
@@ -381,7 +381,7 @@ fun InsightsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                val cycleNoLabel = if (lang == "हिंदी") "चक्र ${record.cycleNo}" else if (lang == "తెలుగు") "చక్రం ${record.cycleNo}" else "Cycle ${record.cycleNo}"
+                                val cycleNoLabel = Translations.t("insights_cycle_no", lang, record.cycleNo)
                                 Text(
                                     text = cycleNoLabel,
                                     fontSize = 13.sp,
@@ -395,7 +395,7 @@ fun InsightsScreen(
                                 )
                             }
                             Text(
-                                text = "${record.duration} " + (if (lang == "हिंदी") "दिन" else if (lang == "తెలుగు") "రోజులు" else "days"),
+                                text = "${record.duration} ${Translations.t("unit_days", lang)}",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.pinkAccent
@@ -515,7 +515,7 @@ private fun DoctorFlagSupportCard(
     val cardContainer = if (isDark) Color(0xFF231D20) else Color(0xFFFFF8F5)
     val cardBorder = colors.pinkAccent.copy(alpha = if (isDark) 0.45f else 0.3f)
     val checklistContainer = if (isDark) Color(0xFF171416) else Color(0xFFFFFFFF)
-    val daysUnit = if (lang == "हिंदी") "दिन" else if (lang == "తెలుగు") "రోజులు" else "days"
+    val daysUnit = Translations.t("unit_days", lang)
 
     val formattedSymptoms = if (topSymptoms.isEmpty()) {
         Translations.t("doctor_flag_none_logged", lang)
@@ -717,6 +717,7 @@ private fun getTranslatedSymptom(symptom: String, language: String): String {
         "breast tenderness" -> Translations.t("sym_breast_tenderness", language)
         "cravings" -> Translations.t("sym_cravings", language)
         "nausea" -> Translations.t("sym_nausea", language)
+        "insomnia" -> Translations.t("sym_insomnia", language)
         "heavy bleeding" -> Translations.t("sym_heavy_bleeding", language)
         "severe cramps" -> Translations.t("sym_severe_cramps", language)
         "severe pain" -> Translations.t("sym_severe_pain", language)
