@@ -309,7 +309,16 @@ fun MainAppLayout(
                 )
             }
             composable("home") {
-                HomeScreen(storageHelper = storageHelper)
+                HomeScreen(
+                    storageHelper = storageHelper,
+                    onNavigateToSettings = {
+                        navController.navigate("settings") {
+                            popUpTo("home") { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                )
             }
             composable("calendar") {
                 CalendarScreen(storageHelper = storageHelper)

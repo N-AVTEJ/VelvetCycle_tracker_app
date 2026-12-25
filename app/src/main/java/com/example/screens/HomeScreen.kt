@@ -27,8 +27,10 @@ import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -43,8 +45,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.LocalAppLanguage
 import com.example.components.CycleRing
+import com.example.components.ProfileAvatar
 import com.example.constants.Translations
 import com.example.ui.theme.LocalVelvetColors
 import com.example.ui.theme.Teal
@@ -59,7 +65,8 @@ import java.time.format.DateTimeFormatter
 
 @Composable
 fun HomeScreen(
-    storageHelper: StorageHelper
+    storageHelper: StorageHelper,
+    onNavigateToSettings: () -> Unit = {}
 ) {
     val uriHandler = LocalUriHandler.current
     val colors = LocalVelvetColors.current
@@ -67,12 +74,38 @@ fun HomeScreen(
     
     val dateFormatter = DateTimeFormatter.ofPattern("MMM d, yyyy")
 
-    // Load user cycle profile
+    // Load user cycle profile & avatar state
     val lastPeriodStart = storageHelper.lastPeriodStart
     val cycleLength = storageHelper.cycleLength
     val periodDuration = storageHelper.periodDuration
-    val userName = storageHelper.userName
+    var userName by remember { mutableStateOf(storageHelper.userName) }
+    var profilePhotoPath by remember { mutableStateOf(storageHelper.profilePhotoPath) }
+    var profileAvatarEmoji by remember { mutableStateOf(storageHelper.profileAvatarEmoji) }
+    var profilePhotoVersion by remember { mutableLongStateOf(storageHelper.profilePhotoVersion) }
     val padStore = storageHelper.padStore
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                userName = storageHelper.userName
+                profilePhotoPath = storageHelper.profilePhotoPath
+                profileAvatarEmoji = storageHelper.profileAvatarEmoji
+                profilePhotoVersion = storageHelper.profilePhotoVersion
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        userName = storageHelper.userName
+        profilePhotoPath = storageHelper.profilePhotoPath
+        profileAvatarEmoji = storageHelper.profileAvatarEmoji
+        profilePhotoVersion = storageHelper.profilePhotoVersion
+    }
 
     val today = LocalDate.now()
 
@@ -253,10 +286,21 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = if (isComfortModeOn) 8.dp else 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            ProfileAvatar(
+                photoPath = profilePhotoPath,
+                avatarEmoji = profileAvatarEmoji,
+                photoVersion = profilePhotoVersion,
+                userName = userName,
+                size = 40.dp,
+                contentDescription = Translations.t("profile_avatar_content_desc", lang),
+                onClick = onNavigateToSettings,
+                modifier = Modifier.testTag("home_profile_avatar_button")
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = greetingLabel,
                     fontSize = if (isComfortModeOn) 26.sp else 24.sp,

@@ -234,6 +234,52 @@ class StorageHelper(private val context: Context) {
         get() = regularPrefs.getBoolean("mic_permission_asked", false)
         set(value) { regularPrefs.edit().putBoolean("mic_permission_asked", value).commit() }
 
+    // --- NON-SENSITIVE PROFILE PHOTO / AVATAR PREFERENCES (Local-only, never uploaded) ---
+
+    var profilePhotoPath: String?
+        get() = regularPrefs.getString(ProfileAvatarHelper.KEY_PROFILE_PHOTO_PATH, null)
+        set(value) {
+            val editor = regularPrefs.edit()
+            if (value.isNullOrBlank()) {
+                editor.remove(ProfileAvatarHelper.KEY_PROFILE_PHOTO_PATH)
+            } else {
+                editor.putString(ProfileAvatarHelper.KEY_PROFILE_PHOTO_PATH, value)
+                editor.remove(ProfileAvatarHelper.KEY_PROFILE_AVATAR_EMOJI)
+            }
+            editor.putLong(ProfileAvatarHelper.KEY_PROFILE_PHOTO_VERSION, System.currentTimeMillis())
+            editor.commit()
+        }
+
+    var profileAvatarEmoji: String?
+        get() = regularPrefs.getString(ProfileAvatarHelper.KEY_PROFILE_AVATAR_EMOJI, null)
+        set(value) {
+            val editor = regularPrefs.edit()
+            if (value.isNullOrBlank()) {
+                editor.remove(ProfileAvatarHelper.KEY_PROFILE_AVATAR_EMOJI)
+            } else {
+                editor.putString(ProfileAvatarHelper.KEY_PROFILE_AVATAR_EMOJI, value)
+                editor.remove(ProfileAvatarHelper.KEY_PROFILE_PHOTO_PATH)
+            }
+            editor.putLong(ProfileAvatarHelper.KEY_PROFILE_PHOTO_VERSION, System.currentTimeMillis())
+            editor.commit()
+        }
+
+    val profilePhotoVersion: Long
+        get() = regularPrefs.getLong(ProfileAvatarHelper.KEY_PROFILE_PHOTO_VERSION, 0L)
+
+    var cameraPermissionDenied: Boolean
+        get() = regularPrefs.getBoolean(ProfileAvatarHelper.KEY_CAMERA_PERMISSION_DENIED, false)
+        set(value) { regularPrefs.edit().putBoolean(ProfileAvatarHelper.KEY_CAMERA_PERMISSION_DENIED, value).commit() }
+
+    fun clearProfileAvatarAndPhoto() {
+        ProfileAvatarHelper.deleteProfilePhotoFile(context)
+        regularPrefs.edit()
+            .remove(ProfileAvatarHelper.KEY_PROFILE_PHOTO_PATH)
+            .remove(ProfileAvatarHelper.KEY_PROFILE_AVATAR_EMOJI)
+            .putLong(ProfileAvatarHelper.KEY_PROFILE_PHOTO_VERSION, System.currentTimeMillis())
+            .commit()
+    }
+
     // --- NON-SENSITIVE LOGGING STREAK & MILESTONES (AsyncStorage equivalent, never in medical exports) ---
 
     fun updateStreak(today: LocalDate = LocalDate.now()): Int {
@@ -626,6 +672,7 @@ class StorageHelper(private val context: Context) {
     // --- CLEAR EVERYTHING ---
 
     fun clear() {
+        ProfileAvatarHelper.deleteProfilePhotoFile(context)
         regularPrefs.edit().clear().commit()
         SecureStore.clear(context)
     }

@@ -280,7 +280,20 @@ object Translations {
             "mood_pattern_subtitle" to "Based on your logged data",
             "mood_pattern_need_more_logs" to "Log daily for 2 weeks to unlock mood insights",
             "mood_insight_ovulation_higher" to "You tend to feel significantly better around ovulation. Common pattern.",
-            "mood_insight_menstruation_dip" to "Your mood dips during period days. Rest and iron-rich food can help."
+            "mood_insight_menstruation_dip" to "Your mood dips during period days. Rest and iron-rich food can help.",
+            "profile_photo_title" to "Profile Avatar & Photo",
+            "profile_photo_tap_hint" to "Tap to pick an avatar or any photo",
+            "profile_photo_privacy_note" to "Stored on this device only — never uploaded anywhere.",
+            "profile_option_avatar" to "Choose an avatar",
+            "profile_option_gallery" to "Choose from gallery",
+            "profile_option_camera" to "Take photo",
+            "profile_option_initials" to "Use initials",
+            "profile_avatar_picker_title" to "Pick an avatar",
+            "profile_photo_saved" to "Profile icon updated!",
+            "profile_photo_error" to "Could not load photo. Please try again.",
+            "profile_camera_denied_title" to "Camera permission unavailable",
+            "profile_camera_denied_body" to "Camera access was declined. You can pick any avatar (like water or flowers) or choose an image from your gallery instead.",
+            "profile_avatar_content_desc" to "Profile avatar, tap to edit"
         ),
         "हिंदी" to mapOf(
             "app_name" to "वेलवेट साइकिल",
@@ -555,7 +568,20 @@ object Translations {
             "mood_pattern_subtitle" to "आपके दर्ज किए गए डेटा पर आधारित",
             "mood_pattern_need_more_logs" to "मूड जानकारी देखने के लिए 2 सप्ताह तक रोज़ लॉग करें",
             "mood_insight_ovulation_higher" to "डिंबोत्सर्जन के आसपास आप काफी बेहतर महसूस करती हैं। यह एक सामान्य पैटर्न है।",
-            "mood_insight_menstruation_dip" to "पीरियड के दिनों में आपका मूड कम रहता है। आराम और आयरन युक्त भोजन मदद कर सकता है।"
+            "mood_insight_menstruation_dip" to "पीरियड के दिनों में आपका मूड कम रहता है। आराम और आयरन युक्त भोजन मदद कर सकता है।",
+            "profile_photo_title" to "प्रोफ़ाइल अवतार और फोटो",
+            "profile_photo_tap_hint" to "अवतार या कोई भी फोटो चुनने के लिए टैप करें",
+            "profile_photo_privacy_note" to "केवल आपके डिवाइस पर सहेजा जाता है — कहीं भी अपलोड नहीं होता।",
+            "profile_option_avatar" to "अवतार चुनें",
+            "profile_option_gallery" to "गैलरी से चुनें",
+            "profile_option_camera" to "फोटो लें",
+            "profile_option_initials" to "नाम का पहला अक्षर उपयोग करें",
+            "profile_avatar_picker_title" to "अवतार चुनें",
+            "profile_photo_saved" to "प्रोफ़ाइल आइकन अपडेट किया गया!",
+            "profile_photo_error" to "फोटो लोड नहीं हो सका। कृपया पुनः प्रयास करें।",
+            "profile_camera_denied_title" to "कैमरा अनुमति उपलब्ध नहीं है",
+            "profile_camera_denied_body" to "कैमरा अनुमति अस्वीकार की गई थी। आप कोई भी अवतार (जैसे पानी या फूल) या गैलरी से कोई भी तस्वीर चुन सकती हैं।",
+            "profile_avatar_content_desc" to "प्रोफ़ाइल अवतार, बदलने के लिए टैप करें"
         ),
         "తెలుగు" to mapOf(
             "app_name" to "వెల్వెట్ సైకిల్",
@@ -830,7 +856,20 @@ object Translations {
             "mood_pattern_subtitle" to "మీరు నమోదు చేసిన డేటా ఆధారంగా",
             "mood_pattern_need_more_logs" to "మూడ్ అంతర్దృష్టులను చూడటానికి 2 వారాల పాటు ప్రతిరోజూ లాగ్ చేయండి",
             "mood_insight_ovulation_higher" to "అండవిడుదల సమయంలో మీరు చాలా ఉత్సాహంగా ఉంటారు. ఇది సాధారణమైన ధోరణి.",
-            "mood_insight_menstruation_dip" to "పీరియడ్ రోజుల్లో మీ మూడ్ తగ్గుతుంది. విశ్రాంతి మరియు ఐరన్ ఉన్న ఆహారం సహాయపడతాయి."
+            "mood_insight_menstruation_dip" to "పీరియడ్ రోజుల్లో మీ మూడ్ తగ్గుతుంది. విశ్రాంతి మరియు ఐరన్ ఉన్న ఆహారం సహాయపడతాయి.",
+            "profile_photo_title" to "ప్రొఫైల్ అవతార్ & ఫోటో",
+            "profile_photo_tap_hint" to "అవతార్ లేదా ఏదైనా ఫోటో ఎంచుకోవడానికి ట్యాప్ చేయండి",
+            "profile_photo_privacy_note" to "ఈ పరికరంలో మాత్రమే నిల్వ చేయబడుతుంది — ఎక్కడా అప్‌లోడ్ చేయబడదు.",
+            "profile_option_avatar" to "అవతార్ ఎంచుకోండి",
+            "profile_option_gallery" to "గ్యాలరీ నుండి ఎంచుకోండి",
+            "profile_option_camera" to "ఫోటో తీయండి",
+            "profile_option_initials" to "పేరు మొదటి అక్షరం వాడండి",
+            "profile_avatar_picker_title" to "అవతార్‌ను ఎంచుకోండి",
+            "profile_photo_saved" to "ప్రొఫైల్ ఐకాన్ అప్‌డేట్ చేయబడింది!",
+            "profile_photo_error" to "ఫోటో లోడ్ కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.",
+            "profile_camera_denied_title" to "కెమెరా అనుమతి అందుబాటులో లేదు",
+            "profile_camera_denied_body" to "కెమెరా అనుమతి నిరాకరించబడింది. బదులుగా మీరు అవతార్ (నీరు లేదా పువ్వులు వంటివి) లేదా గ్యాలరీ నుండి ఏదైనా ఫోటో ఎంచుకోవచ్చు.",
+            "profile_avatar_content_desc" to "ప్రొఫైల్ అవతార్, మార్చడానికి ట్యాప్ చేయండి"
         )
     )
 

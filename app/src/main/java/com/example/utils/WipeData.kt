@@ -74,6 +74,12 @@ object WipeData {
             e.printStackTrace()
         }
 
+        try {
+            ProfileAvatarHelper.deleteProfilePhotoFile(context)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
         // If storageHelper reference provided, ensure its internal states are also cleared
         storageHelper?.clear()
     }

@@ -1,9 +1,15 @@
 package com.example.screens
 
+import android.Manifest
 import android.app.AlertDialog
 import android.app.TimePickerDialog
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.animation.core.animateFloatAsState
@@ -12,6 +18,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -31,12 +38,17 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.example.LocalAppLanguage
+import com.example.components.ProfileAvatar
 import com.example.constants.Translations
 import com.example.ui.theme.LocalVelvetColors
 import com.example.utils.NotificationHelper
+import com.example.utils.ProfileAvatarHelper
 import com.example.utils.StorageHelper
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.Calendar
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -58,6 +70,107 @@ fun SettingsScreen(
     var isEditingName by remember { mutableStateOf(false) }
     var showDeleteConfirmDialog by remember { mutableStateOf(false) }
     var showRemovePinConfirm by remember { mutableStateOf(false) }
+
+    // Phase 31: Profile photo & avatar states
+    var profilePhotoPath by remember { mutableStateOf(storageHelper.profilePhotoPath) }
+    var profileAvatarEmoji by remember { mutableStateOf(storageHelper.profileAvatarEmoji) }
+    var profilePhotoVersion by remember { mutableLongStateOf(storageHelper.profilePhotoVersion) }
+    var showAvatarOptionsDialog by remember { mutableStateOf(false) }
+    var showCameraDeniedDialog by remember { mutableStateOf(false) }
+    var pendingCameraTempFile by remember { mutableStateOf<File?>(null) }
+    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
+
+    val processPickedImageUri: (Uri, File?) -> Unit = { uri, tempCaptureFile ->
+        scope.launch {
+            val savedPath = withContext(Dispatchers.IO) {
+                val result = ProfileAvatarHelper.saveUriAsSquareProfileJpeg(
+                    context = context,
+                    uri = uri,
+                    maxSidePx = 512,
+                    quality = 70
+                )
+                tempCaptureFile?.delete()
+                result
+            }
+            if (savedPath != null) {
+                storageHelper.profilePhotoPath = savedPath
+                profilePhotoPath = savedPath
+                profileAvatarEmoji = null
+                profilePhotoVersion = storageHelper.profilePhotoVersion
+                Toast.makeText(context, Translations.t("profile_photo_saved", lang), Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(context, Translations.t("profile_photo_error", lang), Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    val galleryPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            processPickedImageUri(uri, null)
+        }
+    }
+
+    val takePictureLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        val tempFile = pendingCameraTempFile
+        val uri = pendingCameraUri
+        pendingCameraTempFile = null
+        pendingCameraUri = null
+        if (success && uri != null) {
+            processPickedImageUri(uri, tempFile)
+        } else {
+            tempFile?.delete()
+        }
+    }
+
+    val launchCameraCapture = {
+        try {
+            val (tempFile, uri) = ProfileAvatarHelper.createTempCameraFileAndUri(context)
+            pendingCameraTempFile = tempFile
+            pendingCameraUri = uri
+            takePictureLauncher.launch(uri)
+        } catch (_: Exception) {
+            pendingCameraTempFile?.delete()
+            pendingCameraTempFile = null
+            pendingCameraUri = null
+            Toast.makeText(context, Translations.t("profile_photo_error", lang), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            storageHelper.cameraPermissionDenied = false
+            launchCameraCapture()
+        } else {
+            storageHelper.cameraPermissionDenied = true
+            showCameraDeniedDialog = true
+        }
+    }
+
+    val requestCameraOption = {
+        val isGranted = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.CAMERA
+        ) == PackageManager.PERMISSION_GRANTED
+        when {
+            isGranted -> {
+                storageHelper.cameraPermissionDenied = false
+                launchCameraCapture()
+            }
+            storageHelper.cameraPermissionDenied -> {
+                // Graceful handling without repeated system permission prompts
+                showCameraDeniedDialog = true
+            }
+            else -> {
+                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+            }
+        }
+    }
     
     // Notification toggles
     var periodReminder by remember { mutableStateOf(storageHelper.periodReminderEnabled) }
@@ -253,6 +366,51 @@ fun SettingsScreen(
             // --- SECTION 1: ACCOUNT ---
             SettingsSectionCard(title = Translations.t("section_account", lang)) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    // Profile Photo / Avatar row
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { showAvatarOptionsDialog = true }
+                            .padding(vertical = 4.dp)
+                            .testTag("settings_profile_avatar_row"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        ProfileAvatar(
+                            photoPath = profilePhotoPath,
+                            avatarEmoji = profileAvatarEmoji,
+                            photoVersion = profilePhotoVersion,
+                            userName = displayName,
+                            size = 60.dp,
+                            contentDescription = Translations.t("profile_avatar_content_desc", lang),
+                            modifier = Modifier.testTag("settings_profile_avatar")
+                        )
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = Translations.t("profile_photo_title", lang),
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.textPrimary
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = Translations.t("profile_photo_tap_hint", lang),
+                                fontSize = 12.sp,
+                                color = colors.textSecondary
+                            )
+                        }
+
+                        Icon(
+                            imageVector = Icons.Default.ChevronRight,
+                            contentDescription = null,
+                            tint = colors.textSecondary
+                        )
+                    }
+
+                    HorizontalDivider(color = colors.border, thickness = 0.5.dp)
+
                     // Name
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1213,6 +1371,218 @@ fun SettingsScreen(
                 }
             },
             containerColor = colors.cardBackground
+        )
+    }
+
+    // --- Phase 31: Profile Avatar & Photo Picker Dialog ---
+    if (showAvatarOptionsDialog) {
+        AlertDialog(
+            onDismissRequest = { showAvatarOptionsDialog = false },
+            containerColor = colors.cardBackground,
+            modifier = Modifier.testTag("profile_avatar_options_dialog"),
+            title = {
+                Text(
+                    text = Translations.t("profile_photo_title", lang),
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary
+                )
+            },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = Translations.t("profile_photo_privacy_note", lang),
+                        fontSize = 12.sp,
+                        color = colors.textSecondary,
+                        lineHeight = 16.sp
+                    )
+
+                    Text(
+                        text = Translations.t("profile_avatar_picker_title", lang),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.textPrimary
+                    )
+
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ProfileAvatarHelper.PRESET_AVATARS.forEachIndexed { index, emoji ->
+                            val isSelected = profileAvatarEmoji == emoji && profilePhotoPath.isNullOrBlank()
+                            Box(
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .size(48.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (isSelected) colors.pinkAccent.copy(alpha = 0.2f)
+                                        else colors.background
+                                    )
+                                    .border(
+                                        width = if (isSelected) 2.dp else 1.dp,
+                                        color = if (isSelected) colors.pinkAccent else colors.border,
+                                        shape = CircleShape
+                                    )
+                                    .clickable {
+                                        ProfileAvatarHelper.deleteProfilePhotoFile(context)
+                                        storageHelper.profileAvatarEmoji = emoji
+                                        profilePhotoPath = null
+                                        profileAvatarEmoji = emoji
+                                        profilePhotoVersion = storageHelper.profilePhotoVersion
+                                        showAvatarOptionsDialog = false
+                                        Toast.makeText(
+                                            context,
+                                            Translations.t("profile_photo_saved", lang),
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                    .testTag("profile_preset_avatar_$index"),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(text = emoji, fontSize = 22.sp)
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(color = colors.border, thickness = 0.5.dp)
+
+                    Button(
+                        onClick = {
+                            showAvatarOptionsDialog = false
+                            galleryPickerLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = colors.pinkAccent),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("profile_option_gallery_btn")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.PhotoLibrary,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = Translations.t("profile_option_gallery", lang),
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp
+                        )
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            showAvatarOptionsDialog = false
+                            requestCameraOption()
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, colors.pinkAccent),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("profile_option_camera_btn")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.PhotoCamera,
+                            contentDescription = null,
+                            tint = colors.pinkAccent,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = Translations.t("profile_option_camera", lang),
+                            color = colors.pinkAccent,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 14.sp
+                        )
+                    }
+
+                    if (!profilePhotoPath.isNullOrBlank() || !profileAvatarEmoji.isNullOrBlank()) {
+                        TextButton(
+                            onClick = {
+                                storageHelper.clearProfileAvatarAndPhoto()
+                                profilePhotoPath = null
+                                profileAvatarEmoji = null
+                                profilePhotoVersion = storageHelper.profilePhotoVersion
+                                showAvatarOptionsDialog = false
+                                Toast.makeText(
+                                    context,
+                                    Translations.t("profile_photo_saved", lang),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("profile_option_initials_btn")
+                        ) {
+                            Text(
+                                text = Translations.t("profile_option_initials", lang),
+                                color = colors.textSecondary,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 13.sp
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { showAvatarOptionsDialog = false },
+                    modifier = Modifier.testTag("profile_avatar_dialog_close_btn")
+                ) {
+                    Text(
+                        text = Translations.t("share_cancel_btn", lang),
+                        color = colors.textSecondary,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+        )
+    }
+
+    // --- Phase 31: Camera Permission Denied Explanation Dialog (no repeated prompting) ---
+    if (showCameraDeniedDialog) {
+        AlertDialog(
+            onDismissRequest = { showCameraDeniedDialog = false },
+            containerColor = colors.cardBackground,
+            modifier = Modifier.testTag("profile_camera_denied_dialog"),
+            title = {
+                Text(
+                    text = Translations.t("profile_camera_denied_title", lang),
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary
+                )
+            },
+            text = {
+                Text(
+                    text = Translations.t("profile_camera_denied_body", lang),
+                    color = colors.textSecondary,
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { showCameraDeniedDialog = false },
+                    modifier = Modifier.testTag("profile_camera_denied_ok_btn")
+                ) {
+                    Text(
+                        text = Translations.t("btn_got_it", lang),
+                        color = colors.pinkAccent,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
         )
     }
 }
